@@ -26,7 +26,7 @@ def add_next_week(weekly, tg):
     return pd.concat([weekly] + [end.assign(week=w) for w in later if w > top], ignore_index=True)
 
 
-def build(last_season, inactives=False, log=print):
+def build(last_season, inactives=False, line=True, log=print):
     seasons = range(data.FIRST_SEASON, last_season + 1)
     data.download(last_season)
     every = data.games(range(2005, last_season + 1))  # Elo needs a run-up
@@ -47,22 +47,24 @@ def build(last_season, inactives=False, log=print):
     news = context.news(tg)
     f = teams.frame(g, tg, st, features.units(b), features.team_form(tg, pbp), context.importance(g, elo), context.travel(tg),
                     context.weather(g), context.coaching(tg, pbp), elo, news)
-    f, b = project_teams(f, b)
+    f, b = project_teams(f, b, line)
     return World(g, tg, before, weekly, b, f, news)
 
 
-def project_teams(f, b, first=2015):
+def project_teams(f, b, use_line=True, first=2015):
     """Points and team stats two ways (`own_`: without the betting line, `p_`: with it where there is one), then hand them to the players."""
     own, line = teams.columns(teams.DROPPED), teams.columns(teams.DROPPED, market=True)
     new = {}
     for s in teams.STATS:
-        o = teams.walk(f, s, own, first=first, start=2012)
+        o = teams.walk(f, s, own, first=first)
         new[f"own_{s}"] = o
-        new[f"p_{s}"] = teams.walk(f, s, line, first=first, start=2012).fillna(o)
+        new[f"p_{s}"] = teams.walk(f, s, line, first=first).fillna(o)
     # nothing tested here beats the line for points, so the line is used as it stands
     new["p_points"] = f.mkt_points.fillna(new["own_points"])
     f = pd.concat([f, pd.DataFrame(new)], axis=1)
     opp = f[["game_id", "team", "own_points", "p_points"]].rename(columns={"team": "opp", "own_points": "opp_own_points", "p_points": "opp_p_points"})
     f = f.merge(opp, on=["game_id", "opp"])
-    b = players.join_team(b[b.season >= first], f, f.p_points, f.opp_p_points, {"attempts": f.p_attempts, "carries": f.p_carries})
+    k = "p" if use_line else "own"
+    b = players.join_team(b[b.season >= first], f, *((f.p_points, f.opp_p_points) if use_line else (f.own_points, f.opp_own_points)),
+                          {s: f[f"{k}_{s}"] for s in ("attempts", "carries")})
     return f, b

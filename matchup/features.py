@@ -31,7 +31,10 @@ def panel(tg, stats, snaps, weekly, pri, inactives=False):
     """
     seasons = tg.season.unique()
     r = data.rosters(seasons)
-    r = r[r.status.isin(["ACT", "INA"]) & r.pos.isin(OFF + DEF + ["K"])]
+    # a starter named from the practice squad is not on the active roster until the day before the game
+    named = tg[tg.points.isna()][["season", "week", "actual_qb"]].rename(columns={"actual_qb": "player_id"})
+    named = pd.MultiIndex.from_frame(r[["season", "week", "player_id"]]).isin(pd.MultiIndex.from_frame(named))
+    r = r[(r.status.isin(["ACT", "INA"]) | (r.status.eq("DEV") & named)) & r.pos.isin(OFF + DEF + ["K"])]
     base = tg[["game_id", "season", "week", "kickoff", "team", "opp"]].merge(
         r[["season", "week", "team", "player_id", "pos", "years_exp", "status"]], on=["season", "week", "team"])
     s = stats.copy()
@@ -133,10 +136,7 @@ def units(b):
     rows = {}
     healthy = d.snap_p_f.fillna(d.exp_snap).where(d.pos_rank < 12, 0)
     for name, w in (("unit", d.exp_snap.fillna(0)), ("full", np.maximum(healthy, d.exp_snap.fillna(0)))):
-        if name == "full":
-            r = d.assign(w=w).sort_values("sk", ascending=False)
-        else:
-            r = d.assign(w=w)
+        r = d.assign(w=w)
         num = (r.w * r.sk).groupby([r.game_id, r.team, r.pos]).sum()
         den = r.w.groupby([r.game_id, r.team, r.pos]).sum()
         rows[name] = (num / den.replace(0, np.nan)).unstack().add_prefix(f"{name}_")

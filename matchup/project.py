@@ -1,6 +1,7 @@
 """Write projections for one week as JSON:  python -m matchup.project --season 2026 --week 16 --out week.json"""
 import argparse
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -33,9 +34,41 @@ def trend(weekly, season, week):
     return now.groupby("player_id").rating.apply(list)
 
 
+def reserve(w, season, week):
+    """Players on a reserve list that week, by team, best first. They are not in the projections at all."""
+    r = data.read_seasons("roster_weekly", [season])
+    r = r[(r.week == week) & r.status.isin(["RES", "EXE", "SUS"])].rename(columns={"gsis_id": "player_id"})
+    r["team"], r["pos"] = data.fix_team(r.team), data.pos_of(r.player_id, r.position)
+    now = w.weekly[(w.weekly.season == season) & (w.weekly.week <= week)].sort_values("week").drop_duplicates("player_id", keep="last")
+    r = r.merge(now[["player_id", "rating"]], on="player_id").dropna(subset=["rating", "pos"]).sort_values("rating", ascending=False)
+    r["report_status"] = np.where(r.status_description_abbr.isin(["R01", "R48"]), "Injured reserve", "Reserve list")
+    return r.assign(report_primary_injury="")
+
+
+def check_starters(t, table):
+    """Every team needs exactly one quarterback. Say so when it is not the schedule's listed one, who must then be on a reserve list."""
+    for r in t[t.points.isna()].itertuples():
+        q = table[(table.game_id == r.game_id) & (table.team == r.team) & (table.qb1 == 1)].player_id.tolist()
+        if len(q) != 1:
+            raise SystemExit(f"{r.game_id}: {r.team} has {len(q)} starting quarterbacks")
+        if q[0] != r.actual_qb:
+            print(f"{r.game_id}: {r.team} uses {q[0]}, the schedule lists {r.actual_qb}")
+
+
+def keep_started(new, old, now):
+    """Games that kicked off keep the projection saved before, so a rerun can never change what gets scored."""
+    done = {g["id"]: {"made": old["made"], **g} for g in old["games"] if pd.Timestamp(g["kickoff"]) <= now}
+    return [done.get(g["id"], g) for g in new]
+
+
 def week_json(w, season, week, table=None):
     table = player_table(w, season) if table is None else table
     t = w.teams[(w.teams.season == season) & (w.teams.week == week)]
+    if not ((w.panel.season == season) & (w.panel.week == week)).any():
+        raise SystemExit(f"nflverse has no {season} week {week} rosters yet; they come out early that week. Try again with --refresh")
+    check_starters(t, table)
+    away = reserve(w, season, week)
+    made = pd.Timestamp.now(tz="UTC").isoformat()
     why = teams.explain(w.teams, season).set_index(["game_id", "team"])
     names = data.id_map().set_index("gsis_id").display_name
     club = data.read("teams_colors_logos").drop_duplicates("team_abbr").set_index("team_abbr")
@@ -44,7 +77,7 @@ def week_json(w, season, week, table=None):
     out = []
     for gid, two in t.groupby("game_id", sort=False):
         g = w.games[w.games.game_id == gid].iloc[0]
-        gd = dict(id=gid, kickoff=g.kickoff.isoformat(), stadium=g.stadium, div=int(g.div_game), started=bool(g.kickoff < pd.Timestamp.now(tz="America/New_York").tz_localize(None)))
+        gd = dict(id=gid, made=made, kickoff=g.kickoff.isoformat(), stadium=g.stadium, div=int(g.div_game), started=bool(g.kickoff < pd.Timestamp.now(tz="America/New_York").tz_localize(None)))
         x = two.iloc[0]
         gd["weather"] = dict(indoor=int(x.indoor), temp=round(x.temp), wind=round(x.wind), rain=int(x.rain), snow=int(x.snow))
         gd["spread_home"], gd["total"] = _n(g.spread_line), _n(g.total_line)
@@ -65,20 +98,25 @@ def week_json(w, season, week, table=None):
                 situation=dict(miles=round(r.miles), rest=int(r.rest), playoff_odds=_n(r.playoff_odds, 2), imp_playoff=_n(r.imp_playoff, 2), imp_first=_n(r.imp_first, 2),
                                pass_lean=_n(r.coach_pass_lean * 100), go=_n(r.coach_go * 100, 0), tempo=_n(r.coach_tempo), streak=_n(r.streak),
                                news_tone=_n(r.news_tone) if w.news is not None else None),
-                out=[dict(name=names.get(p.player_id), pos=p.pos, status=p.report_status, why=p.report_primary_injury if isinstance(p.report_primary_injury, str) else "", rating=_n(p.rating, 0))
-                     for p in d[(d.hurt > 0) & (d.rating.notna())].sort_values(["hurt", "rating"], ascending=False).itertuples()])
+                out=_hurt(pd.concat([d[d.hurt == 3], away[away.team == r.team]]), names), in_doubt=_hurt(d[d.hurt.isin([1, 2])], names))
             sq = {}
             for p, n in KEEP.items():
                 dp = d[(d.pos == p) & (d.exp_snap > .1)]
                 dp = dp[dp.qb1 == 1] if p == "QB" else dp
                 dp = dp.sort_values("exp_snap" if p not in ("WR", "RB", "TE") else {"WR": "targets", "TE": "targets", "RB": "carries"}[p], ascending=False).head(n)
-                sq[p] = [dict(name=names.get(q.player_id, "?"), pos=p, rating=_n(q.rating, 0), path=path.get(q.player_id, []), snap=_n(q.exp_snap, 2),
+                sq[p] = [dict(id=q.player_id, name=names.get(q.player_id, "?"), pos=p, rating=_n(q.rating, 0), path=path.get(q.player_id, []), snap=_n(q.exp_snap, 2),
                               status=q.report_status if isinstance(q.report_status, str) else "",
                               **{s: _n(getattr(q, s), 2 if s.endswith(("tds", "sacks", "defended", "interceptions", "loss")) else 1) for s in SHOW.get(p, [])}) for q in dp.itertuples()]
             gd[side]["players"] = roster[side] = sq
         gd["faces"] = [dict(off=a, **f) for a, b in (("home", "away"), ("away", "home")) for f in _faces(roster[a], roster[b])]
         out.append(gd)
     return out
+
+
+def _hurt(d, names):
+    return [dict(id=p.player_id, name=names.get(p.player_id), pos=p.pos, status=p.report_status if isinstance(p.report_status, str) else "Inactive",
+                 why=p.report_primary_injury if isinstance(p.report_primary_injury, str) else "", rating=_n(p.rating, 0))
+            for p in d[d.rating.notna()].sort_values("rating", ascending=False).itertuples()]
 
 
 def _faces(off, de):
@@ -110,8 +148,12 @@ def main():
     a = a.parse_args()
     data.download(a.season, refresh_current=a.refresh)
     w = pipeline.build(a.season, a.inactives)
-    with open(a.out, "w", encoding="utf8") as f:
-        json.dump(dict(season=a.season, week=a.week, made=pd.Timestamp.now(tz="UTC").isoformat(), games=week_json(w, a.season, a.week)), f, ensure_ascii=False, default=str)
+    games, out = week_json(w, a.season, a.week), Path(a.out)
+    if out.exists():
+        old = json.loads(out.read_text("utf8"))
+        if (old["season"], old["week"]) == (a.season, a.week):
+            games = keep_started(games, old, pd.Timestamp.now(tz="America/New_York").tz_localize(None))
+    out.write_text(json.dumps(dict(season=a.season, week=a.week, made=pd.Timestamp.now(tz="UTC").isoformat(), games=games), ensure_ascii=False, default=str), "utf8")
 
 
 if __name__ == "__main__":

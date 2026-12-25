@@ -202,22 +202,22 @@ def coaching(tg, pbp):
 
 # ---------------------------------------------------------------- news tone
 def news(tg):
-    """Seven-day news tone and volume per team, against that team's own last six months. Empty if not downloaded."""
+    """Seven-day news tone per team, against that team's own last six months. Empty if not downloaded."""
     folder = data.DATA / "gdelt"
     rows = []
     for t in TEAMS:
         try:
-            tone, vol = (pd.read_csv(folder / f"{t}_{m}.csv", parse_dates=["Date"]).groupby("Date").Value.first()
-                         for m in ("timelinetone", "timelinevolraw"))
+            d = pd.read_csv(folder / f"{t}_timelinetone.csv", parse_dates=["Date"]).groupby("Date").Value.first()
         except FileNotFoundError:
             continue
-        d = pd.DataFrame({"tone": tone, "vol": vol}).asfreq("D")
+        d = d.replace(0, np.nan).asfreq("D")  # exactly 0 means no articles that day
         week = d.rolling(7, min_periods=3).mean()
         base, sd = d.rolling(180, min_periods=60).mean().shift(7), d.rolling(7).mean().rolling(180, min_periods=60).std().shift(7)
-        z = ((week - base) / sd).clip(-4, 4).shift(1)  # up to the day before the game
-        rows.append(z.rename(columns={"tone": "news_tone", "vol": "news_volume"}).assign(team=t).reset_index())
+        z = ((week - base) / sd).clip(-4, 4).shift(1, freq="D")  # up to the day before the game
+        rows.append(z.rename("news_tone").reset_index().assign(team=t))
     if not rows:
         return None
     n = pd.concat(rows)
-    out = tg[["game_id", "team"]].assign(Date=tg.kickoff.dt.normalize()).merge(n, on=["team", "Date"], how="left")
-    return out[["game_id", "team", "news_tone", "news_volume"]]
+    out = tg[["game_id", "team"]].assign(Date=tg.kickoff.dt.normalize().astype(n.Date.dtype)).sort_values("Date")
+    out = pd.merge_asof(out, n.dropna().sort_values("Date"), on="Date", by="team", tolerance=pd.Timedelta(days=7))
+    return out[["game_id", "team", "news_tone"]]

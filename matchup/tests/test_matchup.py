@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from matchup import context, data, features, players, ratings, teams
+from matchup.project import SHOW
 
 
 def schedule(season=2023, weeks=4):
@@ -121,3 +122,30 @@ def test_weather_words():
 
 def test_old_team_codes():
     assert list(data.fix_team(pd.Series(["OAK", "SD", "STL", "KC"]))) == ["LV", "LAC", "LA", "KC"]
+
+
+def test_score_uses_only_unstarted_games_with_stats():
+    from matchup.score import score
+    side = lambda pts, who: dict(own_points=pts, players=dict(QB=[dict(id=who, pos="QB", **{s: 10.0 for s in SHOW["QB"]})]))
+    game = lambda i, started=False: dict(id=i, started=started, spread_home=-3.0, home=side(24, "h"), away=side(20, "a"))
+    week = dict(season=2026, week=1, games=[game("won"), game("began", True), game("no_stats")])
+    games = pd.DataFrame(dict(game_id=["won", "began", "no_stats"], home_score=[30.0] * 3, away_score=[20.0] * 3))
+    row = dict(season=2026, week=1, player_id="h", game_id="won", def_tackles_solo=0, def_tackles_with_assist=0, def_tackle_assists=0, **{s: 7.0 for s in SHOW["QB"]})
+    g, p = score([week], games, pd.DataFrame([row]))
+    assert g.games.tolist() == [1, 1] and g.loc["ours", "margin_miss"] == 6 and g.loc["line", "margin_miss"] == 13
+    assert g.winner_right.to_dict() == {"line": 0.0, "ours": 1.0}
+    assert np.isclose(p.rmse.iloc[0], ((3 ** 2 + 10 ** 2) / 2) ** .5)  # the player without a row sat out and counts as zero
+
+
+def test_espn_rows_that_contradict_their_own_total_are_dropped():
+    from matchup.backtest import ESPN_COLS, consistent
+    e = pd.DataFrame(0.0, index=range(2), columns=list(ESPN_COLS)).assign(receptions=5.0, receiving_yards=[60.0, 120.0], projected_points=11.0)
+    assert consistent(e).index.tolist() == [0]
+
+
+def test_rerun_keeps_games_that_kicked_off():
+    from matchup.project import keep_started
+    old = dict(made="before", games=[dict(id="a", kickoff="2026-12-25T13:00:00", p=1), dict(id="b", kickoff="2026-12-25T16:30:00", p=1)])
+    new = [dict(id=i, kickoff="", made="after", p=2) for i in "abc"]
+    got = keep_started(new, old, pd.Timestamp("2026-12-25 14:00"))
+    assert [(g["p"], g["made"]) for g in got] == [(1, "before"), (2, "after"), (2, "after")]

@@ -14,6 +14,7 @@ nflverse files ─► context (Elo, travel, weather, coach, importance, news)
 pip install -r matchup/requirements.txt
 python -m matchup.project  --season 2026 --week 16 --out week.json --refresh
 python -m matchup.backtest --season 2026
+python -m matchup.score    data/matchup_projections/*.json   # saved weeks, once played
 python -m pytest matchup/tests
 ```
 
@@ -26,34 +27,51 @@ Each season is predicted by models trained only on earlier ones.
 | 2,184 games | Winner right | Margin miss | Points miss |
 | --- | --- | --- | --- |
 | Betting line | 66.4% | 9.77 | 7.26 |
-| Ours, without the line | 65.6% | 10.00 | 7.42 |
+| Ours, without the line | 65.4% | 9.98 | 7.40 |
 | Elo | 63.6% | 10.13 | 7.58 |
 
-Where ours differed from the line by more than 3 points it was on the right side 49.6% of the time (498 games). It is not a betting edge.
+Where ours differed from the line by more than 3 points it was on the right side 50.2% of the time (500 games). It is not a betting edge.
 
-- **Ratings** predict the next game better than the Madden launch rating or the season average at all 10 positions. The gain is large for running backs, small for corners, safeties, linebackers and interior linemen.
-- **Player stats** beat a recent average on all 20 stats. Against ESPN's saved projections (2019-2025) ours are closer on yards, completions and passing touchdowns, and ESPN is closer on rushes, targets, receptions and pass attempts. The average of the two beats both on all 12 stats.
+**Ratings** predict the next game better than the Madden launch rating or the season average at all 10 positions. The gain is large for running backs and tight ends, and tiny for corners, safeties and linebackers.
+
+**Player stats** beat a recent average on all 20 stats. Against ESPN's saved projections (2019-2025, typical miss, lower is better):
+
+| | Ours | ESPN | Average of both |
+| --- | --- | --- | --- |
+| Passing yards | 74.6 | 78.2 | 74.8 |
+| Pass attempts | 8.68 | 8.93 | 8.66 |
+| Rushing yards | 18.8 | 18.4 | 18.3 |
+| Rushes | 2.92 | 2.87 | 2.82 |
+| Receiving yards | 26.8 | 26.8 | 26.5 |
+| Targets | 2.49 | 2.47 | 2.45 |
+| Receptions | 1.95 | 1.94 | 1.92 |
+
+- Not a proven fair test. ESPN's files were saved after each season, so they may hold updates made after kickoff. They already leave out players scratched on the day, so this table gives us the inactive lists too (`--inactives`). Without them our passing miss is 77.0 against ESPN's 78.5, and ESPN stays slightly ahead on rushing and receiving volume.
+- About 2% of ESPN's rows have yards that contradict its own fantasy total (one shows 1,547 receiving yards). They are left out; keeping them would make ours look much better than it is.
+- Player and team stats use the closing betting line. Without it (`--no-line`) passing yards get 0.8% worse and nearly everything else less than that.
 
 ## What each factor is worth
 
-Change in the squared error of a team's points when the factor is added to the others, with a 90% range. Positive helps.
+Change in the squared error of a team's points when the factor is added to the others, with a 90% range, and the change in the typical miss on team yards. Positive helps.
 
-| Factor | Points | Verdict |
-| --- | --- | --- |
-| Weather | +0.96 (0.64 to 1.27) | Used |
-| Team form | +0.79 (0.38 to 1.22) | Used |
-| Player ratings | +0.17 (-0.08 to 0.44) | Used. They overlap with injuries: added to team form alone they clearly cut the margin error, and they help team passing yards by 0.7% |
-| Injuries | +0.09 (-0.20 to 0.37) | Used. Most of their effect is in expected snaps |
-| Game importance | +0.04 (-0.06 to 0.13) | Used, unproven |
-| Coaching | -0.01 (-0.18 to 0.15) | Used for rushing volume (0.2% better), nothing for points |
-| Travel and rest | -0.10 (-0.25 to 0.05) | Shown, not used |
-| News tone | not measured | Shown when downloaded (GDELT, 2017 on), not used |
+| Factor | Points | Passing yards | Rushing yards | Verdict |
+| --- | --- | --- | --- | --- |
+| Weather | +0.94 (0.62 to 1.24) | +1.0% | 0.0% | Used |
+| Team form | +0.74 (0.32 to 1.16) | +0.9% | +1.6% | Used |
+| Player ratings | +0.32 (0.06 to 0.60) | +0.7% | +0.3% | Used |
+| Injuries | +0.08 (-0.20 to 0.34) | 0.0% | 0.0% | Used, unproven here. Most of their effect is in expected snaps |
+| Game importance | +0.03 (-0.07 to 0.13) | 0.0% | 0.0% | Used, unproven |
+| Coaching | -0.02 (-0.18 to 0.14) | -0.1% | +0.2% | Used for the run and pass split, nothing for points |
+| Travel and rest | -0.10 (-0.25 to 0.05) | +0.1% | +0.1% | Shown, not used |
+| News tone | -0.04 (-0.08 to 0.00) | 0.0% | 0.0% | Shown when downloaded, not used. GDELT, all 32 teams, 2017 on |
 
 ## Limits
 
 - Settings (ridge strength, tree count, ball-share features) were chosen partly on seasons in the results above, so expect slightly worse on new games.
 - Past weather is what was measured at kickoff, not a forecast. nflverse also revises old seasons, so a value pulled today may differ from what was known then.
-- ESPN's files were saved after each season and already leave out late scratches.
+- Projections saved before kickoff are the only clean test. Rerunning `matchup.project` onto a saved file updates games still to come and never one that has kicked off. In week 16 of 2026, Houston at Philadelphia was first saved after kickoff and is not scored.
+- Upcoming games use the starting quarterback in the nflverse schedule unless he is on a reserve list, then the likeliest one on the roster.
+- Madden rates in whole numbers. Fractional values in the ratings files are estimates that used later seasons, so they are treated as missing.
 - Player pairs go by position and playing time. No free source says which corner covers which receiver.
 - Playoff odds use a simplified tiebreak.
 - No Madden 27 file yet: 2026 ratings carry on from 2025, and rookies start from their draft slot's average.
