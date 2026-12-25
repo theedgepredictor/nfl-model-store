@@ -58,7 +58,7 @@ def join_team(b, teamf, pts, opp_pts, volume):
     t["opp_lead"] = t.opp_pts - t.pts
     t["t_attempts"], t["t_carries"] = volume["attempts"], volume["carries"]
     o = t[["game_id", "team", "t_attempts", "t_carries"]].rename(columns={"team": "opp", "t_attempts": "o_attempts", "t_carries": "o_carries"})
-    return ball_shares(b.merge(t, on=["game_id", "team"]).merge(o, on=["game_id", "opp"]))
+    return place_shares(ball_shares(b.merge(t, on=["game_id", "team"]).merge(o, on=["game_id", "opp"])))
 
 
 def ball_shares(b):
@@ -75,10 +75,24 @@ def ball_shares(b):
     return b
 
 
+def place_shares(b):
+    """What this team has lately given its first, second, third... man at the position, whoever he was, and the place each player holds now."""
+    b["place"] = b.exp_snap.where(b.hurt < 3, 0).groupby([b.game_id, b.team, b.pos]).rank(ascending=False, method="first")
+    games = b.groupby(["game_id", "team"], sort=False).agg(done=("snap", lambda s: s.notna().any()))  # b is in kickoff order
+    d = b[b.pos.isin(BALL[1:]) & (b.played == 1)]
+    for c in ("tgt", "car"):
+        place = d[f"{c}_share"].groupby([d.game_id, d.team, d.pos]).rank(ascending=False, method="first").rename("place")
+        w = d[f"{c}_share"].groupby([d.game_id, d.team, d.pos, place]).sum().unstack(["pos", "place"]).fillna(0).reindex(games.index)
+        w = w[[x for x in w if x[1] <= 5]].where(games.done, np.nan)
+        w = w.groupby(level="team", sort=False).transform(lambda s: s.shift().ewm(halflife=6, ignore_na=True).mean())
+        b = b.merge(w.stack(["pos", "place"], future_stack=True).rename(f"{c}_place").reset_index(), on=["game_id", "team", "pos", "place"], how="left")
+    return b
+
+
 def cols(stat):
     own = [f"{c}_{s}" for c in OWN[stat] for s in "fs"]
     ball = "tgt" if "targets" in OWN[stat] else "car" if "carries" in OWN[stat] else None
-    own += [f"{ball}_{x}" for x in ("norm_f", "norm_s", "last", "exp")] if ball else []
+    own += [f"{ball}_{x}" for x in ("norm_f", "norm_s", "last", "exp", "place")] + ["place"] if ball else []
     return COMMON + own + (TEAM_DEF if STATS[stat][0] == DEF else TEAM_OFF)
 
 
