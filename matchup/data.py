@@ -66,6 +66,8 @@ def download(last_season, refresh_current=False):
     DATA.mkdir(parents=True, exist_ok=True)
     jobs = _files(range(FIRST_SEASON, last_season + 1))
     fresh = {"games.parquet", "players.parquet"}
+    for old in DATA.glob("madden_*.parquet") if refresh_current else []:
+        old.unlink()  # past seasons get corrected too; madden() downloads what is missing
     with ThreadPoolExecutor(12) as ex:
         list(ex.map(lambda j: _get(j[0], DATA / j[1], refresh_current and (j[1] in fresh or str(last_season) in j[1])), jobs))
 
