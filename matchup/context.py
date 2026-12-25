@@ -3,6 +3,7 @@
 Every column is built only from games played before the one it describes.
 """
 import re
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -151,11 +152,17 @@ def weather(g):
     def forecast(i):
         x, s = t.loc[i], st.loc[t.at[i, "stadium_id"]]
         day = x.kickoff.date()
-        h = data._meteo("api.open-meteo.com/v1/forecast", s.lat, s.lon, day, day + pd.Timedelta(days=1))
+        try:
+            h = data._meteo("api.open-meteo.com/v1/forecast", s.lat, s.lon, day, day + pd.Timedelta(days=1))
+        except urllib.error.URLError as e:
+            print(f"no forecast for {x.game_id} ({e}), so it assumes an ordinary day")
+            return None
         return h[h.hour.between(x.kickoff.floor("h"), x.kickoff + pd.Timedelta(hours=3))]
 
     with ThreadPoolExecutor(8) as ex:
         for i, h in zip(todo, ex.map(forecast, todo)):
+            if h is None:
+                continue
             wet, cold = h.precip.sum() > .5, h.temp.mean() < 33
             t.loc[i, ["temp", "wind", "rain", "snow"]] = h.temp.mean(), h.wind.mean(), int(wet and not cold), int(wet and cold)
     t["indoor"] = t.roof.isin(["dome", "closed"]).astype(int)

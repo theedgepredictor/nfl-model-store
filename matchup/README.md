@@ -71,10 +71,10 @@ Change in the squared error of a team's points when the factor is added to the o
 - Past weather is what was measured at kickoff, not a forecast. nflverse also revises old seasons, so a value pulled today may differ from what was known then.
 - Projections saved before kickoff are the only clean test. Rerunning `matchup.project` onto a saved file updates games still to come and never one that has kicked off. In week 16 of 2026, Houston at Philadelphia was first saved after kickoff and is not scored.
 - Upcoming games use the starting quarterback in the nflverse schedule unless he is on a reserve list, then the likeliest one on the roster.
-- Madden rates in whole numbers. Fractional values in the ratings files are estimates that used later seasons, so they are treated as missing.
+- Estimated Madden ratings count as missing. The older files hold estimates that used later seasons. The marked estimates in [nfl-madden-data PR 2](https://github.com/theedgepredictor/nfl-madden-data/pull/2) were tested too, and made no real difference (winners 65.5% with them, 65.4% without).
 - Player pairs go by position and playing time. No free source says which corner covers which receiver.
 - Playoff odds use a simplified tiebreak.
-- No Madden 27 file yet: 2026 ratings carry on from 2025, and rookies start from their draft slot's average.
+- Until that pull request is merged there is no Madden 27 file here: 2026 ratings carry on from 2025, and rookies start from their draft slot's average. No code change is needed after it.
 - Linemen have no stats of their own; they share their line's result.
 
 Data: [nflverse](https://github.com/nflverse/nflverse-data) (CC BY 4.0), forecasts by [Open-Meteo](https://open-meteo.com), news tone by [GDELT](https://www.gdeltproject.org).

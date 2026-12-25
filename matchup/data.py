@@ -5,6 +5,8 @@ Everything downstream is keyed on (game_id, team) or (game_id, player_id).
 import datetime as dt
 import io
 import os
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -244,10 +246,10 @@ def madden(seasons):
                 if e.code != 404:
                     raise
                 continue  # season not published yet: ratings carry over instead
-        d = pd.read_parquet(f, columns=["player_id", "season", "overallrating"])
-        # Madden rates in whole numbers. Fractions are estimates from a model that saw later seasons, so they count as missing
-        d = d[d.overallrating % 1 == 0]
-        frames.append(d.dropna(subset=["player_id"]).drop_duplicates("player_id"))
+        d = pd.read_parquet(f)
+        # Estimates count as missing. Files that do not mark them have fractions there, and Madden itself rates in whole numbers
+        d = d[d.rating_source == "madden" if "rating_source" in d else d.overallrating % 1 == 0]
+        frames.append(d[["player_id", "season", "overallrating"]].dropna(subset=["player_id"]).drop_duplicates("player_id"))
     return pd.concat(frames, ignore_index=True).rename(columns={"overallrating": "madden"})
 
 
@@ -257,7 +259,15 @@ METEO = "hourly=temperature_2m,wind_speed_10m,precipitation&temperature_unit=fah
 
 def _meteo(host, lat, lon, start, end):
     u = f"https://{host}?latitude={lat}&longitude={lon}&start_date={start}&end_date={end}&{METEO}"
-    with urllib.request.urlopen(u, timeout=120) as r:
+    for wait in (15, 45, None):  # the free service refuses bursts; the caller handles a last refusal
+        try:
+            r = urllib.request.urlopen(u, timeout=120)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait is None:
+                raise
+            time.sleep(wait)
+    with r:
         h = pd.read_json(io.StringIO(r.read().decode()), typ="series")["hourly"]
     return pd.DataFrame({"hour": pd.to_datetime(h["time"]), "temp": h["temperature_2m"],
                          "wind": h["wind_speed_10m"], "precip": h["precipitation"]})
