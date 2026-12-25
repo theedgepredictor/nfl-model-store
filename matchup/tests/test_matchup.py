@@ -1,0 +1,123 @@
+"""Offline tests on made-up data. Run: python -m pytest matchup/tests"""
+import numpy as np
+import pandas as pd
+import pytest
+
+from matchup import context, data, features, players, ratings, teams
+
+
+def schedule(season=2023, weeks=4):
+    rows = []
+    for w in range(1, weeks + 1):
+        for i in range(16):
+            order = np.roll(context.TEAMS, w * 5)
+            rows.append(dict(game_id=f"{season}_{w:02d}_{i}", season=season, week=w, kickoff=pd.Timestamp(f"{season}-09-03") + pd.Timedelta(days=7 * w),
+                             home_team=order[i], away_team=order[31 - i], neutral=0, playoff=0, result=float((i * 7 + w * 3) % 21 - 10)))
+    return pd.DataFrame(rows)
+
+
+def test_elo_ignores_later_results():
+    g = schedule()
+    a = context.elo(g)
+    g.loc[g.week == 4, "result"] = 40.0
+    b = context.elo(g)
+    pd.testing.assert_frame_equal(a, b)  # week 4 results can only move week 5
+
+
+def test_elo_is_zero_sum():
+    e = context.elo(schedule())
+    assert np.isclose(e[e.game_id.str.contains("_04_")][["elo_home", "elo_away"]].to_numpy().sum(), 32 * 1500)
+
+
+def test_importance_ignores_this_week_and_later():
+    g = schedule()
+    e = context.elo(g)
+    a = context.importance(g, e, sims=200).set_index(["game_id", "team"])
+    g.loc[g.week >= 3, "result"] = -g.result
+    b = context.importance(g, e, sims=200).set_index(["game_id", "team"])
+    wk3 = [i for i in a.index if "_03_" in i[0]]
+    pd.testing.assert_frame_equal(a.loc[wk3], b.loc[wk3])
+
+
+def test_travel_distance_and_date_line():
+    tg = pd.DataFrame([dict(game_id="a", season=2026, team="LA", home=1, stadium_id="LAX01"), dict(game_id="b", season=2026, team="LA", home=0, stadium_id="MEL00"),
+                       dict(game_id="c", season=2026, team="LA", home=0, stadium_id="NYC01")])
+    t = context.travel(tg).set_index("game_id")
+    assert t.miles["a"] == 0 and 2400 < t.miles["c"] < 2500 and 7800 < t.miles["b"] < 8000
+    assert t.tz_shift["c"] == 3 and abs(t.tz_shift["b"]) <= 12
+
+
+def test_unknown_stadium_is_an_error():
+    with pytest.raises(ValueError, match="XYZ00"):
+        context.travel(pd.DataFrame([dict(game_id="a", season=2026, team="LA", home=1, stadium_id="XYZ00")]))
+
+
+def test_history_never_sees_its_own_game():
+    d = pd.DataFrame(dict(player_id=["p"] * 4, x=[10.0, np.nan, 30.0, 1000.0]))
+    h = features._ew(d, ["x"], "player_id", 1, "_f").x_f
+    assert np.isnan(h[0]) and h[1] == 10 and h[2] == 10  # the missed game is skipped, not a zero
+    assert 10 < h[3] < 30
+
+
+def _perf(n=40, weeks=10, seed=0):
+    r = np.random.default_rng(seed)
+    true = np.linspace(-1, 1, n)
+    rows = [dict(game_id=f"{s}_{w}_{i % 8}", season=s, week=w, player_id=f"p{i}", team=f"T{i % 8}", opp=f"T{(i + 1) % 8}", pos="WR",
+                 y=true[i] + r.normal(0, .8), w=30.0) for s in (2020, 2021) for w in range(1, weeks + 1) for i in range(n)]
+    pri = pd.DataFrame([dict(season=s, player_id=f"p{i}", pos="WR", z=true[i] + r.normal(0, .8), madden=70 + 10 * true[i]) for s in (2020, 2021) for i in range(n)])
+    return pd.DataFrame(rows), pri
+
+
+PRM = dict(noise=np.log(.64 * 30), prior=np.log(.3), week=np.log(.001), summer=np.log(.05), opp=np.log(.03))
+
+
+def test_rating_learns_and_does_not_peek():
+    perf, pri = _perf()
+    a, wk = ratings.run(perf, pri, "WR", PRM)
+    late = a[a.game_id.str.startswith("2021")]
+    assert np.corrcoef(late.skill, late.y)[0, 1] > np.corrcoef(late.start, late.y)[0, 1] * .95 > .2
+    changed = perf.copy()
+    changed.loc[(changed.season == 2021) & (changed.week == 10), "y"] += 50
+    b, _ = ratings.run(changed, pri, "WR", PRM)
+    pd.testing.assert_series_equal(a.skill, b.skill)
+    assert wk.week.max() == 11  # there is a rating ready for the next, unplayed week
+
+
+def test_a_big_game_moves_a_rating_more_with_more_snaps():
+    perf, pri = _perf()
+    out = {}
+    for w in (3.0, 60.0):
+        p = perf.copy()
+        hit = (p.season == 2021) & (p.week == 9) & (p.player_id == "p5")
+        p.loc[hit, ["y", "w"]] = 4.0, w
+        _, wk = ratings.run(p, pri, "WR", PRM)
+        s = wk[(wk.player_id == "p5") & (wk.season == 2021)].set_index("week").skill
+        out[w] = s[10] - s[9]
+    assert out[60.0] > out[3.0] > 0
+
+
+def test_ball_shares_pass_to_whoever_is_left():
+    b = pd.DataFrame(dict(game_id="g", team="A", kickoff=pd.Timestamp("2023-09-10"), player_id=["a", "b", "c"], hurt=[3.0, 0, 0], exp_snap=[0, .5, .5], snap_p_f=[.7, .5, .5],
+                          tgt_share_f=[.3, .2, .1], tgt_share_s=[.3, .2, .1], car_share_f=0.0, car_share_s=0.0, tgt_share=np.nan, car_share=np.nan,
+                          t_attempts=30.0, t_carries=25.0))
+    r = players.ball_shares(b)
+    assert r.tgt_norm_f[0] == 0 and np.isclose(r.tgt_norm_f[1], 2 / 3) and np.isclose(r.tgt_exp[1], 20)
+
+
+def test_win_probability_is_symmetric():
+    assert teams.win_prob(0) == .5 and np.isclose(teams.win_prob(7) + teams.win_prob(-7), 1) and teams.win_prob(7) > .65
+
+
+def test_every_factor_column_is_named_once():
+    c = teams.columns(market=True)
+    assert len(c) == len(set(c))
+    assert set(players.OWN) == set(players.STATS)
+
+
+def test_weather_words():
+    assert context.WET.search("Light Rain") and not context.WET.search("Sunny")
+    assert context.DRY.search("Cloudy, no chance of rain")
+
+
+def test_old_team_codes():
+    assert list(data.fix_team(pd.Series(["OAK", "SD", "STL", "KC"]))) == ["LV", "LAC", "LA", "KC"]
