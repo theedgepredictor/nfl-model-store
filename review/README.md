@@ -13,6 +13,7 @@ plays, snaps, injuries, weather ┘                              └ yes ─> ca
 ```
 python -m review.tables --season 2026   # heavy: rebuild past projections by walking forward
 python -m review.run    --season 2026   # write data/game_reviews/2026_<week>.json and index.json
+python -m review.lead                   # a closer look at the best lead so far
 python -m review.spike                  # test the candidate metrics, write data/game_reviews/ideas.json
 python -m pytest review/tests
 ```
@@ -43,7 +44,7 @@ python -m pytest review/tests
 
 1. When the week's games are final and snap counts are out, run `review.tables` and `review.run`. A game without snap counts is left out until they are, because nobody can be called absent without them.
 2. Read the games marked `unexplained` and the ones where the line was closer. What do they have in common that could have been known before kickoff? Write it down as an idea in `review/ideas.py`, with a reason.
-3. Run `review.spike` on it. It has to help clearly on 2018-2021 (2 standard errors) and again on 2022-2026 (1 standard error). One game, or one season's games, is never the reason to add it.
+3. Run `review.spike` on it. It has to help clearly on 2019-2021 (2 standard errors) and again on 2022-2026 (1 standard error). One game, or one season's games, is never the reason to add it.
 4. A pass becomes a `trial`: projections with and without it are saved before kickoff until there are enough new games to judge. Only then does it go into `matchup/`. A failure stays in `ideas.json` with its numbers, so nobody tries it twice.
 
 Both periods have been looked at many times, so games not yet played are the only clean test.
@@ -60,16 +61,19 @@ Both periods have been looked at many times, so games not yet played are the onl
 
 29 ideas and 3 combinations of the best of them, on team points and winning margin. None passed. Full numbers are in `ideas.json`. These came closest or taught something:
 
-| Idea | Margin 2018-2021 | Margin 2022-2026 | Guessing the betting line, both periods | What it says |
+| Idea | Margin 2019-2021 | Margin 2022-2026 | Guessing the betting line, both periods | What it says |
 | --- | --- | --- | --- | --- |
-| Share of last season's players still here | +0.11% (2.2) | +0.06% (0.8) | +0.73% (6.4), +0.81% (4.0) | The line uses it and we don't. Too small to prove on scores yet |
-| Head coach's record against our projections | +0.12% (0.6) | +0.13% (0.9) | +2.22% (3.0), +1.11% (1.5) | Same |
-| Both together | +0.22% (1.1) | +0.18% (1.1) | +2.86% (3.8), +1.86% (2.4) | The best lead so far, still short of the bar |
-| Leaving out settled plays | +0.23% (2.2) | -0.07% (-0.7) | +3.35% (6.1), -0.19% (-0.4) | Helped once, then stopped |
-| Turnover, interception and fumble luck | -0.12% to -0.26% | about 0 | negative | Team form already leaves this out well enough |
-| Third and fourth down luck | -0.14% (-1.5) | -0.09% (-1.7) | mixed | No carry-over to use |
+| Share of last season's players still here | +0.12% (1.9) | +0.06% (0.8) | +0.82% (5.5), +0.81% (4.0) | The best lead. The line uses it and we don't, but it stays just short of the bar on scores |
+| Head coach's record against our projections | +0.03% (0.1) | +0.13% (0.9) | +0.86% (1.0), +1.11% (1.5) | Weak. It looked better only while 2018 was included |
+| Both together | +0.14% (0.6) | +0.18% (1.1) | +1.59% (1.8), +1.86% (2.4) | Better in 6 of 8 seasons, but not beyond luck |
+| Head coach's first season, early weeks | +0.29% (3.0) | -0.05% (-0.3) | +0.17% (2.0), +0.13% (0.7) | Helped once, then stopped |
+| Leaving out settled plays | +0.24% (1.9) | -0.07% (-0.7) | +3.95% (5.7), -0.19% (-0.4) | Helped once, then stopped |
+| Turnover and interception luck | -0.22%, -0.37% | about 0 | negative | Team form already leaves this out well enough |
+| Third and fourth down luck | -0.06% (-0.6) | -0.09% (-1.7) | +1.17% (2.7), -0.48% (-1.4) | No carry-over to use |
 
-Share of squared error removed, with standard errors in brackets.
+Share of squared error removed, with standard errors in brackets. The first period starts in 2019 because some rating settings were learned through 2018.
+
+**Returning players plus the coach, looked at closely** (`review.lead`): the gain is largest in weeks 1 to 6 (+0.25%, 0.9 standard errors), as the reason behind it predicts, and smaller after. Learning the weights from past betting lines did not help (+0.65% in 2020-2021 and +0.12% in 2022-2026, neither beyond luck). It fades to almost nothing by December, so its fair test is the start of next season.
 
 ## What others found
 

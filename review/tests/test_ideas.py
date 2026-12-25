@@ -77,7 +77,7 @@ def test_one_loss_difference_per_game():
     f = pd.DataFrame({"game_id": ["a", "b", "b", "a"], "season": 2020, "is_home_side": [1, 0, 1, 0],
                       "points": [10., 10., 10., 10.]})
     scores = spike.compare(f, [12., 9., 11., 12.], [10.] * 4)
-    points, margin = [r for r in scores if r["period"] == "2018-2021"]
+    points, margin = [r for r in scores if r["period"] == "2019-2021"]
     assert points["gain_pct"] == margin["gain_pct"] == 100
     assert abs(points["z"] - 5 / 3) < 1e-10
     assert margin["z"] == 1

@@ -20,7 +20,7 @@ import pandas as pd
 from matchup import teams
 from . import ideas, tables
 
-PERIODS = {"2018-2021": (2018, 2021), "2022-2026": (2022, 2026)}
+PERIODS = {"2019-2021": (2019, 2021), "2022-2026": (2022, 2026)}
 OUTPUT = tables.ROOT / "data" / "game_reviews" / "ideas.json"
 
 
@@ -104,13 +104,13 @@ def run(keys):
     f = pd.read_parquet(tables.CACHE / "teams.parquet").sort_values("kickoff").reset_index(drop=True)
     cols = teams.columns(teams.DROPPED)
     model = f[["season", "points", "spread"]].join(_fill(f, f[cols]))
-    base, base_line = teams.walk(model, "points", cols, first=2018), teams.walk(model, "spread", cols, first=2018)
+    base, base_line = teams.walk(model, "points", cols, first=2019), teams.walk(model, "spread", cols, first=2019)
     rows = []
     for key in keys:
         idea = ideas.IDEAS[key]
         x = _inputs(f, idea)
-        trial = teams.walk(model.join(x), "points", cols + list(x), first=2018)
-        results = compare(f, base, trial) + compare_line(f, base_line, teams.walk(model.join(x), "spread", cols + list(x), first=2018))
+        trial = teams.walk(model.join(x), "points", cols + list(x), first=2019)
+        results = compare(f, base, trial) + compare_line(f, base_line, teams.walk(model.join(x), "spread", cols + list(x), first=2019))
         status = verdict(results)
         rows.append(dict(id=key, name=idea["name"], group=idea["group"], why=idea["why"], status=status,
                          results=results, tested_at=datetime.now(timezone.utc).isoformat(timespec="seconds")))
