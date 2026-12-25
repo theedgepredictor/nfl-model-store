@@ -1,4 +1,6 @@
 """Run: python -m pytest matchup/tests. The last two tests use real data and are skipped until ratings_runner.py has filled the cache."""
+import urllib.error
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -79,6 +81,23 @@ def test_missing_stats(tmp_path, monkeypatch):
         pd.DataFrame({"game_id": ["2025_1"]}).to_parquet(tmp_path / f"{name}_2025.parquet")
     assert sr.missing_stats(schedule(played=1), 2025) == []
     assert sr.missing_stats(schedule(played=2), 2025) == ["2025_2"]
+
+
+@pytest.mark.parametrize("name, skips", [("stats_player_week_2025", True), ("stats_player_week_2024", False)])
+def test_a_season_file_not_published_yet_saves_nothing(tmp_path, monkeypatch, name, skips):
+    def not_there(*a, **k):
+        raise urllib.error.HTTPError(f"https://x/{name}.parquet", 404, "Not Found", None, None)
+
+    monkeypatch.setattr(data, "DATA", tmp_path)
+    monkeypatch.setattr(data, "_get", lambda *a: schedule().to_parquet(tmp_path / "games.parquet"))
+    monkeypatch.setattr(data, "download", not_there)
+    monkeypatch.setattr(sr, "OUT", tmp_path / "ratings")
+    if skips:
+        sr.run()
+    else:
+        with pytest.raises(urllib.error.HTTPError):
+            sr.run()
+    assert not sr.OUT.exists()
 
 
 def made_up(seasons=(2023, 2024), weeks=5):
