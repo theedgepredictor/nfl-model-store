@@ -3,6 +3,7 @@
 Nothing here rates a player. Columns are explained in data/ratings/README.md.
 """
 import os
+import urllib.error
 
 import numpy as np
 import pandas as pd
@@ -119,7 +120,13 @@ def run(rebuild=False):
     data._get(f"{data.NFLVERSE}/schedules/games.parquet", data.DATA / "games.parquet", True)
     s = data.read("games", ["season", "result"])
     last = int(s[s.result.notna()].season.max())
-    data.download(last, refresh_current=True)
+    try:
+        data.download(last, refresh_current=True)
+    except urllib.error.HTTPError as e:  # nflverse has no file for a new season until its first stats are out
+        if e.code != 404 or f"_{last}." not in e.url:
+            raise
+        print(f"Stats are not out yet: {e.url.rsplit('/', 1)[-1]} is missing. Nothing saved.")
+        return
     games = data.games(range(FIRST, last + 1))
     if late := missing_stats(games, last):
         print(f"Stats are not out yet for {', '.join(late)}. Nothing saved.")
