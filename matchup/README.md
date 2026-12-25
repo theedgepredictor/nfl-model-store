@@ -22,7 +22,7 @@ Files are cached in `data/matchup_cache` (about 400 MB, git-ignored); set `MATCH
 
 ## Results, 2019 to week 15 of 2026
 
-Each season is predicted by models trained only on earlier ones.
+Each season is predicted by models trained only on earlier ones. But some settings and the choice of factors were made while looking at these same seasons, so expect new games to go slightly worse.
 
 | 2,184 games | Winner right | Margin miss | Points miss |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Where ours differed from the line by more than 3 points it was on the right side
 | Targets | 2.49 | 2.47 | 2.45 |
 | Receptions | 1.95 | 1.94 | 1.92 |
 
-- Not a proven fair test. ESPN's files were saved after each season, so they may hold updates made after kickoff. They already leave out players scratched on the day, so this table gives us the inactive lists too (`--inactives`). Without them our passing miss is 77.0 against ESPN's 78.5, and ESPN stays slightly ahead on rushing and receiving volume.
+- Not a proven fair test. ESPN's files were saved after each season, so they may hold updates made after kickoff. They already leave out players scratched on the day, so this table gives us the inactive lists and the quarterback who actually started (`--inactives`). Without that help our lead on quarterbacks shrinks: passing yards 77.0 against 78.5, completions level (6.34 against 6.35), and ESPN is ahead on pass attempts (8.97 against 9.05). ESPN stays slightly ahead on rushing and receiving volume either way.
 - About 2% of ESPN's rows have yards that contradict its own fantasy total (one shows 1,547 receiving yards). They are left out; keeping them would make ours look much better than it is.
 - Player and team stats use the closing betting line. Without it (`--no-line`) passing yards get 0.8% worse and nearly everything else less than that.
 
@@ -61,7 +61,7 @@ Change in the squared error of a team's points when the factor is added to the o
 | Player ratings | +0.32 (0.06 to 0.60) | +0.7% | +0.3% | Used |
 | Injuries | +0.08 (-0.20 to 0.34) | 0.0% | 0.0% | Used, unproven here. Most of their effect is in expected snaps |
 | Game importance | +0.03 (-0.07 to 0.13) | 0.0% | 0.0% | Used, unproven |
-| Coaching | -0.02 (-0.18 to 0.14) | -0.1% | +0.2% | Used for the run and pass split, nothing for points |
+| Coaching | -0.02 (-0.18 to 0.14) | -0.1% | +0.2% | Used, though it only helps rushing yards: nothing for points, and passing yards get slightly worse |
 | Travel and rest | -0.10 (-0.25 to 0.05) | +0.1% | +0.1% | Shown, not used |
 | News tone | -0.04 (-0.08 to 0.00) | 0.0% | 0.0% | Shown when downloaded, not used. GDELT, all 32 teams, 2017 on |
 
