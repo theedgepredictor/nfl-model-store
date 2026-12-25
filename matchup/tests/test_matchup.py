@@ -149,3 +149,11 @@ def test_rerun_keeps_games_that_kicked_off():
     new = [dict(id=i, kickoff="", made="after", p=2) for i in "abc"]
     got = keep_started(new, old, pd.Timestamp("2026-12-25 14:00"))
     assert [(g["p"], g["made"]) for g in got] == [(1, "before"), (2, "after"), (2, "after")]
+
+
+def test_madden_estimates_count_as_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(data, "DATA", tmp_path)
+    d = pd.DataFrame(dict(player_id=["a", "b"], season=2024, overallrating=[80.0, 61.5]))
+    d.to_parquet(tmp_path / "madden_2024.parquet")
+    d.assign(season=2025, overallrating=[80.0, 61.0], rating_source=["madden", "estimated"]).to_parquet(tmp_path / "madden_2025.parquet")
+    assert data.madden([2024, 2025]).player_id.tolist() == ["a", "a"]
