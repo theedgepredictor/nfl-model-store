@@ -32,6 +32,8 @@ Each season is predicted by models trained only on earlier ones. But some settin
 
 Where ours differed from the line by more than 3 points it was on the right side 50.2% of the time (500 games). It is not a betting edge.
 
+"Without the line" means without the line of the game being predicted. One input, a team's recent margin against the line, does use betting lines from its past games. Taking it out alone gives 65.3% of winners.
+
 **Ratings** predict the next game better than the Madden launch rating or the season average at all 10 positions. The gain is large for running backs and tight ends, and tiny for corners, safeties and linebackers.
 
 **Player stats** beat a recent average on all 20 stats. Against ESPN's saved projections (2019-2025, typical miss, lower is better):
