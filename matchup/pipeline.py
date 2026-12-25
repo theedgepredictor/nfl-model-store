@@ -44,6 +44,7 @@ def build(last_season, inactives=False, line=True, log=print):
     log("team picture")
     st = data.read_seasons("stats_team_week", seasons)
     st["team"] = data.fix_team(st.team)
+    st = st.merge(pbp[["game_id", "team"] + [c for c in teams.STATS if c in pbp]], on=["game_id", "team"], how="left")
     news = context.news(tg)
     u = features.units(b)
     u = u.merge(features.quarterback_gap(u, b, tg), on=["game_id", "team"], how="left")

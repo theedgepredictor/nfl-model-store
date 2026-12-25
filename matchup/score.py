@@ -13,7 +13,9 @@ def score(saved, games, stats):
     done = games.set_index("game_id")
     done = done[done.home_score.notna()]
     done = done[done.index.isin(stats.game_id)]  # scores come out before player stats
-    stats = stats.assign(tackles=stats[["def_tackles_solo", "def_tackles_with_assist", "def_tackle_assists"]].sum(axis=1)).set_index(["season", "week", "player_id"]).select_dtypes("number").fillna(0)
+    stats = stats.assign(tackles=stats[["def_tackles_solo", "def_tackles_with_assist", "def_tackle_assists"]].sum(axis=1))
+    team = stats.groupby(["game_id", "team"])[["targets", "carries"]].transform("sum")
+    stats = stats.assign(tgt_share=stats.targets / team.targets, car_share=stats.carries / team.carries).set_index(["season", "week", "player_id"]).select_dtypes("number").fillna(0)
     g, p = [], []
     for week in saved:
         for x in week["games"]:
@@ -26,7 +28,7 @@ def score(saved, games, stats):
                     g.append(dict(what=who, winner_right=(m > 0) == (real > 0), margin_miss=abs(m - real)))
             for q in (q for side in ("home", "away") for group in x[side]["players"].values() for q in group if "id" in q):
                 key = (week["season"], week["week"], q["id"])
-                for s in SHOW.get(q["pos"], []):
+                for s in (s for s in SHOW.get(q["pos"], []) if s in q):  # files saved before a stat was added do not have it
                     p.append(dict(pos=q["pos"], stat=s, miss=q[s] - stats[s].get(key, 0)))
     g, p = pd.DataFrame(g, columns=["what", "winner_right", "margin_miss"]), pd.DataFrame(p, columns=["pos", "stat", "miss"])
     return (g.groupby("what").agg(games=("margin_miss", "size"), winner_right=("winner_right", "mean"), margin_miss=("margin_miss", "mean")),

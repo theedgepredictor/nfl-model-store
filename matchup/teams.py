@@ -6,7 +6,8 @@ from scipy.stats import norm
 from . import context, features
 
 STATS = ["points", "attempts", "completions", "passing_yards", "passing_tds", "passing_interceptions", "sacks_suffered",
-         "carries", "rushing_yards", "rushing_tds", "total_yards", "turnovers", "penalty_yards", "first_downs"]
+         "carries", "rushing_yards", "rushing_tds", "total_yards", "turnovers", "penalty_yards", "first_downs",
+         "plays", "pass_rate", "third_down_rate", "red_zone_trips", "red_zone_tds"]
 MARKET = ["mkt_points", "mkt_opp_points"]
 
 
@@ -31,7 +32,7 @@ def frame(g, tg, stats_team, units, form, importance, travel, weather, coaching,
         "elo", "rest", "miles", "tz_shift", "alt_gain", "imp_playoff", "imp_first", "playoff_odds", "out_off", "out_def",
         "rookie_qb", "streak", "qb_skill", "qb_gap"]
     num = f[side].apply(pd.to_numeric)
-    f[side] = num.fillna(num.groupby(f.season).transform("mean")).fillna(0)
+    f[side] = num.fillna(num.groupby(f.season).mean().shift().reindex(f.season).set_axis(f.index)).fillna(0)  # a gap gets last season's average, never this one's
     opp = f[["game_id", "team"] + side].rename(columns={"team": "opp", **{c: f"opp_{c}" for c in side}})
     f = f.merge(opp, on=["game_id", "opp"]).merge(weather, on="game_id")
     f["mkt_opp_points"] = f.total_line - f.mkt_points

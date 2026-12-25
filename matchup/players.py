@@ -17,7 +17,12 @@ STATS = {  # stat: (positions, kind)
     "receiving_yards": (["RB", "WR", "TE"], "yards"), "receiving_tds": (["RB", "WR", "TE"], "count"),
     "tackles": (DEF, "count"), "def_sacks": (DEF, "count"), "def_pass_defended": (DEF, "count"), "def_interceptions": (DEF, "count"),
     "def_tackles_for_loss": (DEF, "count"),
-    "fg_made": (["K"], "count"), "pat_made": (["K"], "count"),
+    "fg_made": (["K"], "count"), "pat_made": (["K"], "count"), "fg_att": (["K"], "count"),
+    # the share a player gets of his team's targets and rushes, zero if he sits out
+    "tgt_share": (["RB", "WR", "TE"], "yards"), "car_share": (["QB", "RB", "WR"], "yards"),
+    "passing_air_yards": (["QB"], "yards"), "receiving_air_yards": (["RB", "WR", "TE"], "yards"),
+    "passing_first_downs": (["QB"], "count"), "rushing_first_downs": (["QB", "RB", "WR"], "count"), "receiving_first_downs": (["RB", "WR", "TE"], "count"),
+    "def_qb_hits": (DEF, "count"),
 }
 # the player's own history that speaks to each stat
 OWN = {
@@ -30,7 +35,11 @@ OWN = {
     "receiving_tds": ["targets", "tgt_share", "receiving_yards", "receiving_tds", "receiving_air_yards"],
     "tackles": ["tackles"], "def_sacks": ["def_sacks", "def_qb_hits"], "def_pass_defended": ["def_pass_defended", "def_interceptions"],
     "def_interceptions": ["def_pass_defended", "def_interceptions"], "def_tackles_for_loss": ["def_tackles_for_loss", "tackles"],
-    "fg_made": ["fg_att", "fg_made"], "pat_made": ["pat_made"],
+    "fg_made": ["fg_att", "fg_made"], "pat_made": ["pat_made"], "fg_att": ["fg_att", "fg_made"],
+    "tgt_share": ["targets", "tgt_share", "receptions"], "car_share": ["carries", "car_share"],
+    "passing_air_yards": ["attempts", "passing_yards", "passing_air_yards"], "receiving_air_yards": ["targets", "tgt_share", "receiving_yards", "receiving_air_yards"],
+    "passing_first_downs": ["attempts", "passing_yards", "passing_first_downs"], "rushing_first_downs": ["carries", "car_share", "rushing_yards", "rushing_first_downs"],
+    "receiving_first_downs": ["targets", "tgt_share", "receiving_yards", "receiving_first_downs"], "def_qb_hits": ["def_qb_hits", "def_sacks"],
 }
 # the projected team stat each player stat should add up to
 TEAM_TOTAL = {"carries": "carries", "rushing_yards": "rushing_yards", "rushing_tds": "rushing_tds", "targets": "attempts",

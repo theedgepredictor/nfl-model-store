@@ -12,7 +12,7 @@ DEF = ["ED", "DI", "LB", "CB", "S"]
 USAGE = ["targets", "carries", "attempts", "receptions", "completions", "receiving_yards", "rushing_yards", "passing_yards",
          "receiving_tds", "rushing_tds", "passing_tds", "passing_interceptions", "sacks_suffered", "receiving_air_yards",
          "tackles", "def_sacks", "def_qb_hits", "def_interceptions", "def_pass_defended", "def_tackles_for_loss",
-         "fg_att", "fg_made", "pat_made"]
+         "fg_att", "fg_made", "pat_made", "passing_air_yards", "passing_first_downs", "rushing_first_downs", "receiving_first_downs"]
 FAST, SLOW = 2.5, 10  # half-lives in games: current form, and the level behind it
 
 
