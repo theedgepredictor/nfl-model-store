@@ -40,11 +40,11 @@ Where ours differed from the line by more than 3 points it was on the right side
 | --- | --- | --- | --- |
 | Passing yards | 74.6 | 78.2 | 74.8 |
 | Pass attempts | 8.68 | 8.93 | 8.66 |
-| Rushing yards | 18.8 | 18.4 | 18.3 |
+| Rushing yards | 18.7 | 18.4 | 18.3 |
 | Rushes | 2.92 | 2.87 | 2.82 |
 | Receiving yards | 26.8 | 26.8 | 26.5 |
 | Targets | 2.49 | 2.47 | 2.45 |
-| Receptions | 1.95 | 1.94 | 1.92 |
+| Receptions | 1.94 | 1.94 | 1.92 |
 
 - Not a proven fair test. ESPN's files were saved after each season, so they may hold updates made after kickoff. They already leave out players scratched on the day, so this table gives us the inactive lists and the quarterback who actually started (`--inactives`). Without that help our lead on quarterbacks shrinks: passing yards 77.0 against 78.5, completions level (6.34 against 6.35), and ESPN is ahead on pass attempts (8.97 against 9.05). ESPN stays slightly ahead on rushing and receiving volume either way.
 - About 2% of ESPN's rows have yards that contradict its own fantasy total (one shows 1,547 receiving yards). They are left out; keeping them would make ours look much better than it is.
@@ -79,6 +79,25 @@ Change in the squared error of a team's points when the factor is added to the o
 | Model | Boosted trees instead of the ridge (0.6 to 1.8% worse on squared error), and the average of both (level) |
 
 The closest were a rest edge, which took about 0.2% off the squared error of rushing yards in both periods, and a quarterback change, about 0.1% and 0.3% on passing yards. With this many tries, gains that small are expected by luck. Both are worth another look after more seasons.
+
+### Player stats
+
+Squared error removed on 2017-2021 and then 2022-2026, by the same rule.
+
+| Tried | Rushes | Targets | Receptions | Verdict |
+| --- | --- | --- | --- | --- |
+| What the team lately gave its first, second and third man at the position | 0.9%, 0.3% | 0.4%, 0.3% | 0.3%, 0.2% | **Used.** Also helps rushing yards (0.7%, 0.5%) |
+| Quarterback runs taken out of team rushes | 0.3%, 0.1% | 0.1%, 0.2% | 0.1%, 0.2% | Adds little on top of the first |
+| An absent teammate's work, split within his position | 0.2%, 0.1% | 0.1%, 0.0% | 0.2%, 0.1% | Adds little on top of the first |
+| How settled a player's recent share is | 0.2%, 0.1% | 0.1%, 0.2% | 0.2%, 0.0% | Not used |
+| Work per snap | 0.5%, 0.0% | 0.1%, 0.1% | 0.1%, 0.1% | Not used |
+| Work near the goal line | 0.1%, -0.2% | 0.0%, 0.0% | 0.0%, 0.0% | Not used |
+| Work when ahead or behind, against the expected score | 0.2%, -0.1% | 0.2%, 0.0% | 0.2%, 0.0% | Not used |
+| More, smaller training steps | 0.1%, 0.2% | 0.0%, 0.1% | 0.1%, 0.1% | Helps a little, takes over twice as long |
+
+The gain is real but small: ESPN is still slightly ahead on rushes and targets.
+
+The ratings of the opposing position group, such as the corners a receiver faces, do not reliably improve any player stat. Taking them out does not either, so they stay. What a defense has given up to a position does help sacks, tackles for loss and passes defended.
 
 ## Limits
 

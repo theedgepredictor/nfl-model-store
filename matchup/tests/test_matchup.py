@@ -157,3 +157,11 @@ def test_madden_estimates_count_as_missing(tmp_path, monkeypatch):
     d.to_parquet(tmp_path / "madden_2024.parquet")
     d.assign(season=2025, overallrating=[80.0, 61.0], rating_source=["madden", "estimated"]).to_parquet(tmp_path / "madden_2025.parquet")
     assert data.madden([2024, 2025]).player_id.tolist() == ["a", "a"]
+
+
+def test_place_shares_use_earlier_games_only():
+    rows = [dict(game_id=f"g{w}", kickoff=w, team="A", pos="RB", player_id=p, exp_snap=e, hurt=0, snap=np.nan if w == 3 else e, played=float(w < 3),
+                 tgt_share=.1, car_share=s) for w, shares in ((1, (.6, .2)), (2, (.8, .1)), (3, (np.nan, np.nan))) for p, e, s in zip("xy", (.7, .3), shares)]
+    b = players.place_shares(pd.DataFrame(rows)).set_index(["game_id", "player_id"])
+    assert b.car_place.loc["g1"].isna().all() and np.isclose(b.car_place["g2", "x"], .6)
+    assert .6 < b.car_place["g3", "x"] < .8 and np.isclose(b.place["g3", "y"], 2)
