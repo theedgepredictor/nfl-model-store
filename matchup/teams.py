@@ -29,7 +29,7 @@ def frame(g, tg, stats_team, units, form, importance, travel, weather, coaching,
     f["elo"] = (f.elo - 1500) / 100
     side = [c for c in f if c.startswith(("unit_", "hurt_", "off_", "def_", "coach_", "news_"))] + [
         "elo", "rest", "miles", "tz_shift", "alt_gain", "imp_playoff", "imp_first", "playoff_odds", "out_off", "out_def",
-        "rookie_qb", "streak", "qb_skill"]
+        "rookie_qb", "streak", "qb_skill", "qb_gap"]
     num = f[side].apply(pd.to_numeric)
     f[side] = num.fillna(num.groupby(f.season).transform("mean")).fillna(0)
     opp = f[["game_id", "team"] + side].rename(columns={"team": "opp", **{c: f"opp_{c}" for c in side}})
@@ -49,8 +49,8 @@ def both(*cols):
 
 # Named factors, so each can be switched off and its worth measured
 FACTORS = {
-    "team form": both(*[f"{s}_{c}" for s in ("off", "def") for c in features.FORM], "elo", "streak"),
-    "player ratings": both(*[f"unit_{p}" for p in features.OFF + features.DEF]),
+    "team form": both(*[f"{s}_{c}" for s in ("off", "def") for c in features.FORM], "elo"),  # not `streak`: it is measured against past betting lines, so it is only shown
+    "player ratings": both(*[f"unit_{p}" for p in features.OFF + features.DEF], "qb_gap"),
     "injuries": both(*[f"hurt_{p}" for p in features.OFF + features.DEF], "out_off", "out_def", "rookie_qb"),
     "coaching": both("coach_pass_lean", "coach_tempo", "coach_go", "coach_games"),
     "weather": ["indoor", "rain", "snow", "cold", "windy"],
