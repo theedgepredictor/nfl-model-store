@@ -118,7 +118,9 @@ def pbp_team(seasons):
     f = DATA / "pbp_team.parquet"
     newest = max((DATA / f"play_by_play_{y}.parquet").stat().st_mtime for y in seasons)
     if f.exists() and f.stat().st_mtime > newest:
-        return pd.read_parquet(f)
+        old = pd.read_parquet(f)
+        if set(seasons) <= set(old.game_id.str[:4].astype(int)):
+            return old
     with ThreadPoolExecutor(4) as ex:
         parts = list(ex.map(_pbp_season, seasons))
     out = pd.concat(parts, ignore_index=True)
@@ -133,12 +135,10 @@ def _pbp_season(y):
     sc = p[p.play_type.isin(["pass", "run"]) & p.epa.notna()].copy()
     db = sc[sc.qb_dropback == 1]
     ru = sc[sc.qb_dropback == 0]
-    neutral = sc[sc.wp.between(.2, .8) & sc.down.isin([1, 2]) & (sc.game_seconds_remaining > 120)]
     out = pd.DataFrame({
-        "plays": sc.groupby(k).size(), "off_epa": sc.groupby(k).epa.mean(), "off_success": sc.groupby(k).success.mean(),
+        "plays": sc.groupby(k).size(), "off_success": sc.groupby(k).success.mean(),
         "dropbacks": db.groupby(k).size(), "pass_epa": db.groupby(k).epa.mean(), "rush_epa": ru.groupby(k).epa.mean(),
-        "early_pass_rate": neutral.groupby(k).qb_dropback.mean(), "proe": sc.groupby(k).pass_oe.mean() / 100,
-        "drives": p.groupby(k).fixed_drive.nunique(),
+        "proe": sc.groupby(k).pass_oe.mean() / 100,
     })
     # tempo: game seconds used per play while the score is close
     c = p[p.wp.between(.2, .8) & p.play_type.isin(["pass", "run"])].sort_values(["game_id", "game_seconds_remaining"], ascending=[True, False])
@@ -204,9 +204,6 @@ def rosters(seasons):
     return r[r.pos.notna()].reset_index(drop=True)
 
 
-OLD_SLOT = {"LWR": "WR", "RWR": "WR", "SWR": "WR", "HB": "RB"}
-
-
 def depth(tg):
     """Depth chart rank before each game: weekly files to 2024, dated snapshots from 2025."""
     out = []
@@ -214,24 +211,22 @@ def depth(tg):
         d = read(f"depth_charts_{y}")
         t = tg[tg.season == y]
         if "dt" not in d:
-            d = d.rename(columns={"club_code": "team", "gsis_id": "player_id", "depth_position": "slot"})
+            d = d.rename(columns={"club_code": "team", "gsis_id": "player_id"})
             d["rank"] = pd.to_numeric(d.depth_team, errors="coerce")
             d["team"] = fix_team(d.team)
             d = d[d.formation.isin(["Offense", "Defense"])]
-            d["slot"] = d.slot.fillna("").str.strip().replace(OLD_SLOT)
-            d.loc[d.slot.eq(""), "slot"] = d.position
-            m = t[["game_id", "week", "team"]].merge(d[["week", "team", "player_id", "slot", "rank"]], on=["week", "team"])
+            m = t[["game_id", "week", "team"]].merge(d[["week", "team", "player_id", "rank"]], on=["week", "team"])
         else:
-            d = d.rename(columns={"gsis_id": "player_id", "pos_abb": "slot", "pos_rank": "rank"})
+            d = d.rename(columns={"gsis_id": "player_id", "pos_rank": "rank"})
             d["team"] = fix_team(d.team)
-            d = d[~d.slot.isin(["KR", "PR", "H", "P", "LS"])]
+            d = d[~d.pos_abb.isin(["KR", "PR", "H", "P", "LS"])]
             d["dt"] = pd.to_datetime(d.dt).dt.tz_localize(None)
             snap = d[["team", "dt"]].drop_duplicates().sort_values("dt")
             a = t[["game_id", "team", "kickoff"]].sort_values("kickoff").copy()
             a["cut"] = a.kickoff.astype(snap.dt.dtype)  # Eastern read as UTC: always a few hours before kickoff
             a = pd.merge_asof(a, snap, left_on="cut", right_on="dt", by="team")
-            m = a.merge(d[["team", "dt", "player_id", "slot", "rank"]], on=["team", "dt"])
-        out.append(m[["game_id", "team", "player_id", "slot", "rank"]])
+            m = a.merge(d[["team", "dt", "player_id", "rank"]], on=["team", "dt"])
+        out.append(m[["game_id", "team", "player_id", "rank"]])
     o = pd.concat(out, ignore_index=True)
     o = o[o.player_id.notna()].sort_values("rank")
     return o.drop_duplicates(["game_id", "player_id"]).reset_index(drop=True)
@@ -250,6 +245,8 @@ def madden(seasons):
                     raise
                 continue  # season not published yet: ratings carry over instead
         d = pd.read_parquet(f, columns=["player_id", "season", "overallrating"])
+        # Madden rates in whole numbers. Fractions are estimates from a model that saw later seasons, so they count as missing
+        d = d[d.overallrating % 1 == 0]
         frames.append(d.dropna(subset=["player_id"]).drop_duplicates("player_id"))
     return pd.concat(frames, ignore_index=True).rename(columns={"overallrating": "madden"})
 

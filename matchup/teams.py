@@ -21,7 +21,7 @@ def frame(g, tg, stats_team, units, form, importance, travel, weather, coaching,
     if news is not None:
         f = f.merge(news, on=["game_id", "team"], how="left")
     else:
-        f["news_tone"], f["news_volume"] = np.nan, np.nan
+        f["news_tone"] = np.nan
     f["rest"] = f.rest.clip(4, 14)
     f["rookie_qb"] = (12 - f.qb_games.fillna(0)).clip(lower=0)
     for p in features.OFF + features.DEF:
@@ -56,7 +56,7 @@ FACTORS = {
     "weather": ["indoor", "rain", "snow", "cold", "windy"],
     "travel and rest": both("miles", "tz_shift", "alt_gain", "rest"),
     "game importance": both("imp_playoff", "imp_first", "playoff_odds"),
-    "news tone": both("news_tone", "news_volume"),
+    "news tone": both("news_tone"),
 }
 # Measured and found not to help on 2019-2026 (see README), so shown but not used
 DROPPED = ("travel and rest", "news tone")

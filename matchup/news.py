@@ -1,6 +1,6 @@
-"""Download daily news tone and article counts per team from GDELT (free, no key):  python -m matchup.news
+"""Download daily news tone per team from GDELT (free, no key):  python -m matchup.news
 
-GDELT refuses quick callers, so this takes hours the first time. It keeps what it has and picks up where it stopped.
+GDELT refuses quick callers, so this takes about an hour the first time. It keeps what it has and picks up where it stopped.
 """
 import time
 import urllib.error
@@ -16,11 +16,11 @@ NAMES = {"LV": ["Las Vegas Raiders", "Oakland Raiders"], "LAC": ["Los Angeles Ch
 FIRST_DAY = "20170101000000"  # the earliest GDELT's article search goes
 
 
-def fetch(team, name, mode, tries=8):
+def fetch(team, name, tries=8):
     q = " OR ".join(f'"{n}"' for n in NAMES.get(team, [name]))
     q = f"({q})" if " OR " in q else q
     url = "https://api.gdeltproject.org/api/v2/doc/doc?" + urllib.parse.urlencode(dict(
-        query=f"{q} sourcelang:english", mode=mode, format="csv", startdatetime=FIRST_DAY, enddatetime=pd.Timestamp.now().strftime("%Y%m%d000000")))
+        query=f"{q} sourcelang:english", mode="timelinetone", format="csv", startdatetime=FIRST_DAY, enddatetime=pd.Timestamp.now().strftime("%Y%m%d000000")))
     for k in range(tries):
         time.sleep(6 * (k + 1))  # they ask for one request every five seconds at most, and slow down further when refused
         try:
@@ -38,15 +38,14 @@ def main():
     folder = data.DATA / "gdelt"
     folder.mkdir(parents=True, exist_ok=True)
     from .context import TEAMS
-    for mode in ("timelinetone", "timelinevolraw"):
-        for t in TEAMS:
-            f = folder / f"{t}_{mode}.csv"
-            if f.exists() and time.time() - f.stat().st_mtime < 86400:
-                continue
-            text = fetch(t, club[t], mode)
-            if text:
-                f.write_text(text, encoding="utf8")
-            print(t, mode, "saved" if text else "refused, run again later", flush=True)
+    for t in TEAMS:
+        f = folder / f"{t}_timelinetone.csv"
+        if f.exists() and time.time() - f.stat().st_mtime < 86400:
+            continue
+        text = fetch(t, club[t])
+        if text:
+            f.write_text(text, encoding="utf8")
+        print(t, "saved" if text else "refused, run again later", flush=True)
 
 
 if __name__ == "__main__":

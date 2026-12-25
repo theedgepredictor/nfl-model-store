@@ -38,12 +38,12 @@ def score_games(f, first=2019):
     return pd.DataFrame(rows)
 
 
-def score_factors(f, first=2019):
-    """How much worse the points forecast gets without each factor (positive: the factor helps)."""
+def score_factors(f, target="points", first=2019):
+    """How much worse the forecast of one team stat gets without each factor (positive: the factor helps)."""
     def miss(drop):
-        p = teams.walk(f, "points", teams.columns(drop), first=first)
-        ok = p.notna() & f.points.notna()
-        return ((p - f.points) ** 2)[ok], ok
+        p = teams.walk(f, target, teams.columns(drop), first=first)
+        ok = p.notna() & f[target].notna()
+        return ((p - f[target]) ** 2)[ok], ok
     have = [k for k in teams.FACTORS if k != "news tone" or f.news_tone.abs().sum() > 0]
     out = []
     for k in have:
@@ -53,7 +53,7 @@ def score_factors(f, first=2019):
         d = without - with_
         g = d.groupby(f.game_id[d.index]).mean().to_numpy()
         boot = np.random.default_rng(0).choice(g, (1000, len(g))).mean(1)
-        out.append(dict(factor=k, gain=g.mean(), low=np.percentile(boot, 5), high=np.percentile(boot, 95), used=k not in teams.DROPPED))
+        out.append(dict(target=target, factor=k, pct_rmse=100 * (np.sqrt(without.mean() / with_.mean()) - 1), gain=g.mean(), low=np.percentile(boot, 5), high=np.percentile(boot, 95), used=k not in teams.DROPPED))
     return pd.DataFrame(out).sort_values("gain", ascending=False)
 
 
@@ -77,10 +77,17 @@ def score_players(panel, proj, espn=None):
         r = dict(stat=s, n=len(d), ours=rmse(d.p, d.y), recent_average=rmse(d.avg, d.y))
         if espn is not None and s in ESPN_COLS:
             e = d.merge(espn[["season", "week", "player_id", "projected_points", s]].rename(columns={s: "espn"}), on=["season", "week", "player_id"])
-            e = e[(e.projected_points > 3) & (e.season < 2026)]
+            e = e[(e.projected_points > 3)]
             r.update(espn_n=len(e), ours_same=rmse(e.p, e.y), espn=rmse(e.espn, e.y), both=rmse((e.p + e.espn) / 2, e.y))
         rows.append(r)
     return pd.DataFrame(rows)
+
+
+def consistent(e):
+    """Drop rows whose stat line is not worth ESPN's own fantasy total. About 2% have yards near double, or far worse, which would flatter us."""
+    worth = (e.passing_yards / 25 + 4 * e.passing_tds - 2 * e.passing_interceptions + (e.rushing_yards + e.receiving_yards) / 10
+             + 6 * (e.rushing_tds + e.receiving_tds) + e.receptions)
+    return e[(worth - e.projected_points).abs() < 1]
 
 
 def load_espn(seasons):
@@ -92,7 +99,7 @@ def load_espn(seasons):
     out = e[["season", "week", "player_id", "projected_points"]].copy()
     for s, c in ESPN_COLS.items():
         out[s] = pd.to_numeric(e[f"projected_{c}"], errors="coerce").fillna(0).astype(float)
-    return out.drop_duplicates(["season", "week", "player_id"])
+    return consistent(out).drop_duplicates(["season", "week", "player_id"])
 
 
 def main():
@@ -100,10 +107,11 @@ def main():
     a.add_argument("--season", type=int, required=True, help="last season to load")
     a.add_argument("--out", default="backtest.json")
     a.add_argument("--inactives", action="store_true")
+    a.add_argument("--no-line", action="store_true", help="keep the betting line out of the player and team stats too")
     a = a.parse_args()
-    w = pipeline.build(a.season, a.inactives)
+    w = pipeline.build(a.season, a.inactives, not a.no_line)
     proj = dict(zip(players.STATS, Parallel(5)(delayed(players.project)(w.panel, s) for s in players.STATS)))
-    out = dict(games=score_games(w.teams), factors=score_factors(w.teams), ratings=score_ratings(w.before, w.panel),
+    out = dict(games=score_games(w.teams), factors=pd.concat([score_factors(w.teams, s) for s in ("points", "passing_yards", "rushing_yards")]), ratings=score_ratings(w.before, w.panel),
                players=score_players(w.panel, proj, load_espn(range(2019, min(a.season, 2025) + 1))))
     for k, d in out.items():
         print(f"\n{k}\n{d.round(4).to_string(index=False)}")

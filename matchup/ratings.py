@@ -52,10 +52,11 @@ def performances(tg, stats, snaps, pbp):
     d = s.pos.isin(["ED", "DI", "LB", "CB", "S"])
     w[d] = s.defense_snaps[d]
     # yards allowed in coverage (from 2018) and pressures are measured against the league's rate a snap, so older games stay comparable
-    allowed = s.def_yards_allowed.fillna(0) - s.groupby(["season", "pos"]).def_yards_allowed.transform("sum") / \
-        s.defense_snaps.where(s.has_cov).groupby([s.season, s.pos]).transform("sum") * s.defense_snaps
-    press = s.def_pressures.fillna(0) - s.groupby(["season", "pos"]).def_pressures.transform("sum") / \
-        s.defense_snaps.where(s.has_cov).groupby([s.season, s.pos]).transform("sum") * s.defense_snaps
+    c = s[s.has_cov].groupby(["pos", "season"])[["def_yards_allowed", "def_pressures", "defense_snaps"]].sum()
+    rate = c[["def_yards_allowed", "def_pressures"]].div(c.defense_snaps, axis=0)
+    rate = rate.groupby("pos").shift().fillna(rate)  # last season's rate; only the first season has to use its own
+    at = pd.MultiIndex.from_frame(s[["pos", "season"]])
+    allowed, press = (s[x] - rate[x].reindex(at).to_numpy() * s.defense_snaps for x in ("def_yards_allowed", "def_pressures"))
     big = big + np.where(s.has_cov & s.pos.isin(["CB", "S", "LB"]), -.05 * allowed.fillna(0), 0) + np.where(s.has_cov & s.pos.isin(["ED", "DI"]), .3 * press.fillna(0), 0)
     y[d] = (big / w)[d]
     # Linemen have no stats of their own: they share their line's result, which moves them slowly
