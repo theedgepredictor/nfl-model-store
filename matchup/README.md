@@ -34,6 +34,8 @@ Where ours differed from the line by more than 3 points it was on the right side
 
 The win chances can be taken at face value: games it gave a 70-80% chance (374) were won 75% of the time.
 
+Only this winner and points number is free of betting lines. The player and team stats below use the line of the game being predicted, on purpose, because it makes them a little closer.
+
 **Ratings** predict the next game better than the Madden launch rating or the season average at all 10 positions. The gain is large for running backs and tight ends, and tiny for corners, safeties and linebackers.
 
 **Player stats** beat a recent average on all 20 stats. Against ESPN's saved projections (2019-2025, typical miss, lower is better):
@@ -60,7 +62,7 @@ Change in the squared error of a team's points when the factor is added to the o
 | --- | --- | --- | --- | --- |
 | Weather | +0.95 (0.64 to 1.25) | +1.0% | 0.0% | Used |
 | Team form | +0.75 (0.35 to 1.15) | +0.9% | +1.6% | Used |
-| Player ratings | +0.42 (0.09 to 0.75) | +0.9% | +0.3% | Used, with how far today's quarterback is from the ones who built the team's form |
+| Player ratings | +0.42 (0.09 to 0.75) | +0.9% | +0.3% | Used. Includes how far today's quarterback is from the ones who built the team's form, which helps passing yards in both periods but not points in 2022-2026 |
 | Injuries | -0.07 (-0.32 to 0.18) | -0.1% | 0.0% | Used, unproven here. Most of their effect is in expected snaps |
 | Game importance | +0.03 (-0.07 to 0.13) | 0.0% | 0.0% | Used, unproven |
 | Coaching | +0.01 (-0.16 to 0.18) | -0.1% | +0.2% | Used, though it only helps rushing yards: nothing for points, and passing yards get slightly worse |
