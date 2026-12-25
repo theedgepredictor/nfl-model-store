@@ -168,13 +168,13 @@ FORM = {"pass_epa": (.09, .55), "rush_epa": (.07, .5), "off_success": (.09, .55)
         "dropbacks": (.12, .6), "proe": (.14, .6)}  # how fast each moves in a game, and how much survives the summer
 
 
-def team_form(tg, pbp):
+def team_form(tg, pbp, speeds=None):
     """Offense and defense level for each team before each game, allowing for who they played."""
     t = tg.merge(pbp, on=["game_id", "team"], how="left").sort_values(["kickoff", "game_id"])
     out = t[["game_id", "team"]].copy()
     teams = {x: i for i, x in enumerate(sorted(t.team.unique()))}
     me, op, sea = t.team.map(teams).to_numpy(), t.opp.map(teams).to_numpy(), t.season.to_numpy()
-    for c, (lr, keep) in FORM.items():
+    for c, (lr, keep) in (speeds or FORM).items():
         y = t[c].to_numpy(float)
         off, de, lg = np.zeros(32), np.zeros(32), np.nanmean(y[:500])
         a, b = np.empty(len(t)), np.empty(len(t))

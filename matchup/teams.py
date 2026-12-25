@@ -9,6 +9,10 @@ STATS = ["points", "attempts", "completions", "passing_yards", "passing_tds", "p
          "carries", "rushing_yards", "rushing_tds", "total_yards", "turnovers", "penalty_yards", "first_downs",
          "plays", "pass_rate", "third_down_rate", "red_zone_trips", "red_zone_tds"]
 MARKET = ["mkt_points", "mkt_opp_points"]
+# Stats whose own past helps predict them: how fast each moves in a game, and how much survives the summer
+FAST, SLOW = (.06, .6), (.03, .75)
+OWN_FORM = {**dict.fromkeys(["attempts", "completions", "passing_yards", "sacks_suffered", "carries", "rushing_yards", "total_yards", "first_downs", "pass_rate"], FAST), "penalty_yards": SLOW}
+LUCK = {"passing_interceptions": 3000, "turnovers": 6000}  # mostly luck, so pulled harder toward average
 
 
 def frame(g, tg, stats_team, units, form, importance, travel, weather, coaching, elo, news=None):
@@ -42,6 +46,20 @@ def frame(g, tg, stats_team, units, form, importance, travel, weather, coaching,
     s["first_downs"] = s.passing_first_downs + s.rushing_first_downs
     f = f.merge(s[["game_id", "team"] + STATS[1:]], on=["game_id", "team"], how="left")
     return f.sort_values(["kickoff", "game_id", "is_home_side"]).reset_index(drop=True)
+
+
+def own_form(f, tg):
+    """What this team makes of each stat and what its opponents make against it, allowing for who they played, before each game."""
+    t = features.team_form(tg, f[["game_id", "team"] + list(OWN_FORM)], OWN_FORM).drop(columns="streak")
+    t = t.rename(columns={c: f"own_{c}" for c in t if c not in ("game_id", "team")})
+    o = t.rename(columns={"team": "opp", **{c: f"opp_{c}" for c in t if c not in ("game_id", "team")}})
+    return f.merge(t, on=["game_id", "team"], how="left", validate="1:1").merge(o, on=["game_id", "opp"], how="left", validate="1:1")
+
+
+def project(f, stat, market=False, first=2015):
+    """One team stat, walking forward. Points use none of the extras, so the winner is unchanged."""
+    own = both(f"own_off_{stat}", f"own_def_{stat}") if stat in OWN_FORM else []
+    return walk(f, stat, columns(DROPPED, market) + own, alpha=LUCK.get(stat, 1500), first=first)
 
 
 def both(*cols):
