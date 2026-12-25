@@ -1,0 +1,8 @@
+pandas>=2.2
+pyarrow
+numpy
+scipy
+scikit-learn
+lightgbm
+joblib
+pytest

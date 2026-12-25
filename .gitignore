@@ -163,3 +163,5 @@ cython_debug/
 mlartifacts
 mlflow_data
 mlruns
+# matchup projections download cache
+data/matchup_cache/
