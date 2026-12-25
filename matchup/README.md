@@ -67,6 +67,21 @@ Change in the squared error of a team's points when the factor is added to the o
 | Travel and rest | -0.10 (-0.25 to 0.05) | +0.1% | +0.1% | Shown, not used |
 | News tone | -0.04 (-0.08 to 0.00) | 0.0% | 0.0% | Shown when downloaded, not used. GDELT, all 32 teams, 2017 on |
 
+## Also tried, not used
+
+30 other versions of these factors were added one at a time and scored on team points, passing yards and rushing yards. An idea had to help on 2017-2021 and again on 2022-2026. None did by an amount that matters.
+
+| Group | Tried |
+| --- | --- |
+| Travel and rest | Short week or bye, rest edge over the opponent, early body clock, west coast team at night, road trips in a row, miles over three weeks, long trips only |
+| Importance | Eliminated, nothing left to play for, late season only, more at stake than the opponent |
+| Weather | Strong wind, heat, dome team in the cold, warm-city team in the cold, wind against passing teams, wet with wind |
+| Injuries | Starters out by group, two or more out in one group, questionable starters, starters who missed practice, quarterback playing hurt, quarterback change, inexperienced quarterback |
+| Coaching | Interim coach, first season, record against the line, against Elo and after a bye, scoring under this coach |
+| Model | Boosted trees instead of the ridge (0.6 to 1.8% worse on squared error), and the average of both (level) |
+
+The closest were a rest edge, which took about 0.2% off the squared error of rushing yards in both periods, and a quarterback change, about 0.1% and 0.3% on passing yards. With this many tries, gains that small are expected by luck. Both are worth another look after more seasons.
+
 ## Limits
 
 - Settings (ridge strength, tree count, ball-share features) were chosen partly on seasons in the results above, so expect slightly worse on new games.
