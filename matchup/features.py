@@ -150,6 +150,20 @@ def units(b):
     return u.reset_index()
 
 
+def quarterback_gap(u, b, tg):
+    """How much better today's quarterback is than the ones who built this team's form, which moves and fades like passing form does."""
+    skill = b[b.pos.eq("QB")].drop_duplicates(["game_id", "player_id"])[["game_id", "player_id", "skill"]].rename(columns={"player_id": "actual_qb", "skill": "started"})
+    t = tg.merge(skill, on=["game_id", "actual_qb"], how="left").merge(u[["game_id", "team", "qb_skill"]], on=["game_id", "team"], how="left").sort_values("kickoff", kind="stable")
+    rate, keep = FORM["pass_epa"]
+    now, season, past = {}, {}, []
+    for r in t.itertuples():
+        x = now.get(r.team, 0) * (keep if season.get(r.team, r.season) != r.season else 1)
+        past.append(x)
+        season[r.team] = r.season
+        now[r.team] = x + rate * (r.started - x) if pd.notna(r.points) and pd.notna(r.started) else x
+    return t[["game_id", "team"]].assign(qb_gap=(t.qb_skill - past).to_numpy())
+
+
 FORM = {"pass_epa": (.09, .55), "rush_epa": (.07, .5), "off_success": (.09, .55), "points": (.08, .6), "plays": (.08, .5),
         "dropbacks": (.12, .6), "proe": (.14, .6)}  # how fast each moves in a game, and how much survives the summer
 

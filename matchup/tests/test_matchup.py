@@ -165,3 +165,23 @@ def test_place_shares_use_earlier_games_only():
     b = players.place_shares(pd.DataFrame(rows)).set_index(["game_id", "player_id"])
     assert b.car_place.loc["g1"].isna().all() and np.isclose(b.car_place["g2", "x"], .6)
     assert .6 < b.car_place["g3", "x"] < .8 and np.isclose(b.place["g3", "y"], 2)
+
+
+def test_quarterback_gap_compares_today_with_earlier_starters():
+    tg = pd.DataFrame(dict(game_id=["g1", "g2", "g3"], team="A", season=2024, kickoff=[1, 2, 3], points=[20, 20, np.nan], actual_qb=["x", "x", "y"]))
+    b = pd.DataFrame([dict(game_id=g, player_id=p, pos="QB", skill=s) for g in ("g1", "g2", "g3") for p, s in (("x", 1.0), ("y", -1.0))])
+    u = pd.DataFrame(dict(game_id=["g1", "g2", "g3"], team="A", qb_skill=[1.0, 1.0, -1.0]))
+    gap = features.quarterback_gap(u, b, tg).qb_gap
+    r = features.FORM["pass_epa"][0]
+    assert np.allclose(gap, [1, 1 - r, -1 - (r + r * (1 - r))])
+
+
+def test_our_own_number_uses_no_betting_line():
+    assert not {"streak", "opp_streak", *teams.MARKET} & set(teams.columns())
+
+
+def test_players_move_halfway_to_the_team_total():
+    d = pd.DataFrame(dict(game_id=["old", "old", "new", "new"], team="A", t_carries=[20.0, 20.0, 30.0, 30.0], carries=[12.0, 6.0, np.nan, np.nan]))
+    old = d.game_id.eq("old")
+    p = players.toward_team(d, "carries", old, ~old, pd.Series([12.0, 6.0], d.index[~old]))
+    assert np.allclose(p, [15, 7.5])  # usual part is 18 of 20, so 27 of 30: halfway from 18 to 27

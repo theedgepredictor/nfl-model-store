@@ -45,7 +45,9 @@ def build(last_season, inactives=False, line=True, log=print):
     st = data.read_seasons("stats_team_week", seasons)
     st["team"] = data.fix_team(st.team)
     news = context.news(tg)
-    f = teams.frame(g, tg, st, features.units(b), features.team_form(tg, pbp), context.importance(g, elo), context.travel(tg),
+    u = features.units(b)
+    u = u.merge(features.quarterback_gap(u, b, tg), on=["game_id", "team"], how="left")
+    f = teams.frame(g, tg, st, u, features.team_form(tg, pbp), context.importance(g, elo), context.travel(tg),
                     context.weather(g), context.coaching(tg, pbp), elo, news)
     f, b = project_teams(f, b, line)
     return World(g, tg, before, weekly, b, f, news)
@@ -66,5 +68,5 @@ def project_teams(f, b, use_line=True, first=2015):
     f = f.merge(opp, on=["game_id", "opp"])
     k = "p" if use_line else "own"
     b = players.join_team(b[b.season >= first], f, *((f.p_points, f.opp_p_points) if use_line else (f.own_points, f.opp_own_points)),
-                          {s: f[f"{k}_{s}"] for s in ("attempts", "carries")})
+                          {s: f[f"{k}_{s}"] for s in set(players.TEAM_TOTAL.values())})
     return f, b
