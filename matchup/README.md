@@ -24,13 +24,15 @@ Files are cached in `data/matchup_cache` (about 400 MB, git-ignored); set `MATCH
 
 Each season is predicted by models trained only on earlier ones. But some settings and the choice of factors were made while looking at these same seasons, so expect new games to go slightly worse.
 
-| 2,184 games | Winner right | Margin miss | Points miss |
+| 2,185 games | Winner right | Margin miss | Points miss |
 | --- | --- | --- | --- |
 | Betting line | 66.4% | 9.77 | 7.26 |
-| Ours, without the line | 65.4% | 9.98 | 7.40 |
+| Ours, without the line | 65.4% | 9.98 | 7.39 |
 | Elo | 63.6% | 10.13 | 7.58 |
 
-Where ours differed from the line by more than 3 points it was on the right side 50.2% of the time (500 games). It is not a betting edge.
+Where ours differed from the line by more than 3 points it was on the right side 50.3% of the time (475 games). It is not a betting edge.
+
+The win chances can be taken at face value: games it gave a 70-80% chance (374) were won 75% of the time.
 
 **Ratings** predict the next game better than the Madden launch rating or the season average at all 10 positions. The gain is large for running backs and tight ends, and tiny for corners, safeties and linebackers.
 
@@ -40,13 +42,13 @@ Where ours differed from the line by more than 3 points it was on the right side
 | --- | --- | --- | --- |
 | Passing yards | 74.6 | 78.2 | 74.8 |
 | Pass attempts | 8.68 | 8.93 | 8.66 |
-| Rushing yards | 18.7 | 18.4 | 18.3 |
-| Rushes | 2.92 | 2.87 | 2.82 |
+| Rushing yards | 18.6 | 18.4 | 18.3 |
+| Rushes | 2.91 | 2.87 | 2.82 |
 | Receiving yards | 26.8 | 26.8 | 26.5 |
-| Targets | 2.49 | 2.47 | 2.45 |
+| Targets | 2.48 | 2.47 | 2.45 |
 | Receptions | 1.94 | 1.94 | 1.92 |
 
-- Not a proven fair test. ESPN's files were saved after each season, so they may hold updates made after kickoff. They already leave out players scratched on the day, so this table gives us the inactive lists and the quarterback who actually started (`--inactives`). Without that help our lead on quarterbacks shrinks: passing yards 77.0 against 78.5, completions level (6.34 against 6.35), and ESPN is ahead on pass attempts (8.97 against 9.05). ESPN stays slightly ahead on rushing and receiving volume either way.
+- Not a proven fair test. ESPN's files were saved after each season, so they may hold updates made after kickoff. They already leave out players scratched on the day, so this table gives us the inactive lists and the quarterback who actually started (`--inactives`). Without that help our lead on quarterbacks shrinks: passing yards 77.0 against 78.5, completions level (6.34 against 6.35), and ESPN is ahead on pass attempts (8.97 against 9.06) and slightly ahead on receptions. ESPN stays slightly ahead on rushing and targets either way.
 - About 2% of ESPN's rows have yards that contradict its own fantasy total (one shows 1,547 receiving yards). They are left out; keeping them would make ours look much better than it is.
 - Player and team stats use the closing betting line. Without it (`--no-line`) passing yards get 0.8% worse and nearly everything else less than that.
 
@@ -56,14 +58,14 @@ Change in the squared error of a team's points when the factor is added to the o
 
 | Factor | Points | Passing yards | Rushing yards | Verdict |
 | --- | --- | --- | --- | --- |
-| Weather | +0.94 (0.62 to 1.24) | +1.0% | 0.0% | Used |
-| Team form | +0.74 (0.32 to 1.16) | +0.9% | +1.6% | Used |
-| Player ratings | +0.32 (0.06 to 0.60) | +0.7% | +0.3% | Used |
-| Injuries | +0.08 (-0.20 to 0.34) | 0.0% | 0.0% | Used, unproven here. Most of their effect is in expected snaps |
+| Weather | +0.95 (0.64 to 1.25) | +1.0% | 0.0% | Used |
+| Team form | +0.75 (0.35 to 1.15) | +0.9% | +1.6% | Used |
+| Player ratings | +0.42 (0.09 to 0.75) | +0.9% | +0.3% | Used, with how far today's quarterback is from the ones who built the team's form |
+| Injuries | -0.07 (-0.32 to 0.18) | -0.1% | 0.0% | Used, unproven here. Most of their effect is in expected snaps |
 | Game importance | +0.03 (-0.07 to 0.13) | 0.0% | 0.0% | Used, unproven |
-| Coaching | -0.02 (-0.18 to 0.14) | -0.1% | +0.2% | Used, though it only helps rushing yards: nothing for points, and passing yards get slightly worse |
+| Coaching | +0.01 (-0.16 to 0.18) | -0.1% | +0.2% | Used, though it only helps rushing yards: nothing for points, and passing yards get slightly worse |
 | Travel and rest | -0.10 (-0.25 to 0.05) | +0.1% | +0.1% | Shown, not used |
-| News tone | -0.04 (-0.08 to 0.00) | 0.0% | 0.0% | Shown when downloaded, not used. GDELT, all 32 teams, 2017 on |
+| News tone | -0.03 (-0.08 to 0.01) | 0.0% | 0.0% | Shown when downloaded, not used. GDELT, all 32 teams, 2017 on |
 
 ## Also tried, not used
 
@@ -76,7 +78,8 @@ Change in the squared error of a team's points when the factor is added to the o
 | Weather | Strong wind, heat, dome team in the cold, warm-city team in the cold, wind against passing teams, wet with wind |
 | Injuries | Starters out by group, two or more out in one group, questionable starters, starters who missed practice, quarterback playing hurt, quarterback change, inexperienced quarterback |
 | Coaching | Interim coach, first season, record against the line, against Elo and after a bye, scoring under this coach |
-| Model | Boosted trees instead of the ridge (0.6 to 1.8% worse on squared error), and the average of both (level) |
+| Play by play | Team strength from play by play is already in team form. Capping freak plays and counting settled games less made rushing yards 0.5% worse and helped nothing |
+| Model | Predicting the margin directly instead of each team's points, boosted trees instead of the ridge (0.6 to 1.8% worse on squared error), and the average of both (level) |
 
 The closest were a rest edge, which took about 0.2% off the squared error of rushing yards in both periods, and a quarterback change, about 0.1% and 0.3% on passing yards. With this many tries, gains that small are expected by luck. Both are worth another look after more seasons.
 
@@ -95,7 +98,12 @@ Squared error removed on 2017-2021 and then 2022-2026, by the same rule.
 | Work when ahead or behind, against the expected score | 0.2%, -0.1% | 0.2%, 0.0% | 0.2%, 0.0% | Not used |
 | More, smaller training steps | 0.1%, 0.2% | 0.0%, 0.1% | 0.1%, 0.1% | Helps a little, takes over twice as long |
 
-The gain is real but small: ESPN is still slightly ahead on rushes and targets.
+| **Moving each player halfway to where his team adds up to its projected total** | 1.1%, 0.7% | 0.2%, 0.1% | 0.1%, 0.1% | **Used.** The biggest gain: also rushing yards (1.5%, 0.9%), receiving yards (0.3%, 0.4%) and touchdowns |
+| How two backs or receivers split the work when both play | -0.1%, 0.1% | 0.2%, 0.1% | 0.1%, 0.1% | Not worth its code |
+| Places by expected instead of actual work | 0.1%, 0.0% | 0.1%, 0.1% | 0.1%, 0.0% | Not worth its code |
+| Averaging in a squared-error model | -0.1%, -0.2% | 0.0%, 0.1% | 0.0%, 0.0% | Not used |
+
+ESPN is still slightly ahead on rushes, rushing yards and targets. A game simulation was not built: it gives ranges, not better averages, and the win chances already match what happened.
 
 The ratings of the opposing position group, such as the corners a receiver faces, do not reliably improve any player stat. Taking them out does not either, so they stay. What a defense has given up to a position does help sacks, tackles for loss and passes defended.
 

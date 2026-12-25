@@ -32,6 +32,9 @@ OWN = {
     "def_interceptions": ["def_pass_defended", "def_interceptions"], "def_tackles_for_loss": ["def_tackles_for_loss", "tackles"],
     "fg_made": ["fg_att", "fg_made"], "pat_made": ["pat_made"],
 }
+# the projected team stat each player stat should add up to
+TEAM_TOTAL = {"carries": "carries", "rushing_yards": "rushing_yards", "rushing_tds": "rushing_tds", "targets": "attempts",
+              "receptions": "completions", "receiving_yards": "passing_yards", "receiving_tds": "passing_tds"}
 COMMON = ["posc", "exp_snap", "snap_p_f", "snap_p_s", "rating", "z", "skill", "rank", "pos_rank", "career_games", "same_team", "hurt", "practice",
           "vac_tgt", "vac_car", "vac_snap", "home", "indoor", "windy", "cold", "rain", "snow", "pts", "opp_pts",
           "imp_playoff", "coach_pass_lean", "coach_tempo", "allow_f", "allow_s", "opp_lead"]
@@ -51,12 +54,13 @@ def allowed(b, stat):
 
 
 def join_team(b, teamf, pts, opp_pts, volume):
-    """Attach the game's setting. `pts` is expected points; `volume` holds projected team attempts and carries."""
+    """Attach the game's setting. `pts` is expected points; `volume` holds the projected team stats named in TEAM_TOTAL."""
     t = teamf[["game_id", "team", "home", "indoor", "windy", "cold", "rain", "snow", "imp_playoff", "coach_pass_lean", "coach_tempo",
                "qb_skill", "unit_OL", "off_proe", "opp_qb_skill", "opp_unit_OL", "opp_off_proe"] + [f"opp_unit_{p}" for p in DEF + ["WR", "RB"]]].copy()
     t["pts"], t["opp_pts"] = pts, opp_pts
     t["opp_lead"] = t.opp_pts - t.pts
-    t["t_attempts"], t["t_carries"] = volume["attempts"], volume["carries"]
+    for s, v in volume.items():
+        t[f"t_{s}"] = v
     o = t[["game_id", "team", "t_attempts", "t_carries"]].rename(columns={"team": "opp", "t_attempts": "o_attempts", "t_carries": "o_carries"})
     return place_shares(ball_shares(b.merge(t, on=["game_id", "team"]).merge(o, on=["game_id", "opp"])))
 
@@ -121,7 +125,22 @@ def project(b, stat, first=2019, last=None, start=2015, drop=()):
     for y in range(first, (last or d.season.max()) + 1):
         tr, te = d.season.between(max(start, y - 7), y - 1) & d.snap.notna(), d.season == y
         out[d.index[te]] = fit_predict(d, stat, tr, te, drop)
+        if stat in TEAM_TOTAL:
+            out[d.index[te]] = toward_team(d, stat, tr, te, out[d.index[te]])
     return out
+
+
+def toward_team(d, stat, train, test, p):
+    """Move each player halfway to where his team's players would add up to their usual part of the team's projected total.
+
+    Each player is predicted alone, so without this the sum drifts. Halfway did best on 2017-2021 and helped again after.
+    """
+    vol, game = f"t_{TEAM_TOTAL[stat]}", ["game_id", "team"]
+    past = d[train & d[vol].notna()]
+    usual = past[stat].fillna(0).sum() / past.drop_duplicates(game)[vol].sum()
+    now = d[test]
+    ratio = now[vol] * usual / p.groupby([now.game_id, now.team]).transform("sum")
+    return p * (1 + .5 * (ratio.fillna(1) - 1))
 
 
 def recent_average(b, stat):
