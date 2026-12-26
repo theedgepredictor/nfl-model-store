@@ -39,7 +39,7 @@ def made_up(games):
                 if pos != "OL":
                     stats.append({**key, "week": g.week, "targets": 4.0 * g.week if pos == "WR" else 0, "attempts": 30.0 if pos == "QB" else 0, "sacks_suffered": 2.0 if pos == "QB" else 0,
                                   "passing_epa": 8.0, "def_tackles_solo": 3.0, "def_tackles_with_assist": 1.0, "def_tackle_assists": 2.0})
-    used = {k for v in SHOW.values() for k in v} - {"tackles"}
+    used = {k for v in SHOW.values() for k in v} - {"tackles", "tgt_share", "car_share"}  # nflverse has none of these
     stats = pd.DataFrame(stats)
     stats = stats.assign(**{c: 0.0 for c in used - set(stats)})
     roster = pd.DataFrame([dict(player_id=f"{t}-{p}", team=t, pos=p.split("2")[0], full_name=p, status="RES" if p == "RB" else "ACT", status_description_abbr="R01" if p == "RB" else "A01")
@@ -165,7 +165,8 @@ def test_a_player_put_on_reserve_after_kickoff_leaves_the_expected_players(site)
 
 def test_a_missed_game_is_not_counted_as_zero(site):
     p = site.run().player("WR")
-    assert p["season"] == {"games": 2, "averages": {"targets": 8.0, "receptions": 0, "receiving_yards": 0, "receiving_tds": 0}}  # (4 + 12) / 2
+    assert p["season"] == {"games": 2, "averages": {"targets": 8.0, "receptions": 0, "receiving_yards": 0, "receiving_tds": 0,
+                                                   "tgt_share": 1, "receiving_air_yards": 0, "receiving_first_downs": 0}}  # (4 + 12) / 2
     assert [(g["week"], g["opp"], g["stats"]["targets"]) for g in p["last3"]] == [(1, AWAY, 4), (3, AWAY, 12)]
 
 
@@ -173,10 +174,10 @@ def test_fields_follow_the_position(site):
     site.run()
     line, kicker, defender = site.player("OL"), site.player("K"), site.player("LB")
     assert line["projection"] == line["season"]["averages"] == line["form"] == {} and line["season"]["games"] == 3
-    assert set(kicker["projection"]) == {"fg_made", "pat_made"} and kicker["rating"] is None
+    assert set(kicker["projection"]) == {"fg_made", "pat_made", "fg_att"} and kicker["rating"] is None
     assert defender["season"]["averages"]["tackles"] == 6 and "epa_per_dropback" not in defender["form"]
     assert site.player("QB")["form"]["epa_per_dropback"] == .25  # 8 points on 32 dropbacks
-    assert site.player("QB")["form"]["depth_of_throw"] is None  # this source came without air yards
+    assert site.player("QB")["form"]["completion_over_expected"] is None  # this source came without that column
     assert site.player("WR")["form"]["separation"] is None  # and this one did not come at all
 
 

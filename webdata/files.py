@@ -64,6 +64,8 @@ def week_games(saved, fresh, games, now):
 def played(t, week):
     """One row per player and game he was on the field for, with his stats. A game he missed has no row."""
     s = t.stats.drop_duplicates(["player_id", "game_id"])
+    team = s.groupby(["game_id", "team"])  # nflverse has no share of rushes: both shares are of the team's own total
+    s = s.assign(tgt_share=s.targets / team.targets.transform("sum"), car_share=s.carries / team.carries.transform("sum"))
     s = s.assign(tackles=s[["def_tackles_solo", "def_tackles_with_assist", "def_tackle_assists"]].sum(axis=1))
     keys = pd.concat([s[["player_id", "game_id", "team"]], t.snaps[["player_id", "game_id", "team"]]]).drop_duplicates(["player_id", "game_id"])
     cols = list(dict.fromkeys(k for v in SHOW.values() for k in v))
