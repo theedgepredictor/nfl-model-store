@@ -1,0 +1,630 @@
+{
+ "chosen": [
+  2023,
+  2024
+ ],
+ "judged": [
+  2025,
+  2026,
+  5
+ ],
+ "checked": null,
+ "stats": {
+  "attempts": {
+   "chosen_on": 1001,
+   "lines": 669,
+   "our_miss": 6.7022,
+   "line_miss": 6.5882,
+   "closer": [
+    -0.2785,
+    0.0473
+   ],
+   "right": 0.497,
+   "right_range": [
+    0.4649,
+    0.5269
+   ],
+   "lean_profit": -0.0667,
+   "scale": 6.538,
+   "weights": [
+    -0.0167,
+    0.1201
+   ],
+   "least": 0.02,
+   "early_profit": -0.1496,
+   "picks": 10,
+   "edge": false
+  },
+  "carries": {
+   "chosen_on": 2327,
+   "lines": 1881,
+   "our_miss": 2.9896,
+   "line_miss": 2.9226,
+   "closer": [
+    -0.1157,
+    -0.0173
+   ],
+   "right": 0.5472,
+   "right_range": [
+    0.5275,
+    0.5664
+   ],
+   "lean_profit": 0.0123,
+   "scale": 3.1672,
+   "weights": [
+    -0.0557,
+    0.341
+   ],
+   "least": 0.04,
+   "early_profit": 0.1148,
+   "picks": 310,
+   "won": 0.5935,
+   "profit": 0.1056,
+   "profit_range": [
+    0.0203,
+    0.1893
+   ],
+   "luck": 0.0248,
+   "unders": 0.8548,
+   "blind_under": 0.0147,
+   "books": {
+    "picks": 726,
+    "won": 0.6047,
+    "profit": 0.1236,
+    "profit_range": [
+     0.0449,
+     0.2015
+    ],
+    "luck": 0.0053
+   },
+   "edge": false
+  },
+  "completions": {
+   "chosen_on": 1001,
+   "lines": 671,
+   "our_miss": 4.5792,
+   "line_miss": 4.5261,
+   "closer": [
+    -0.1616,
+    0.0555
+   ],
+   "right": 0.5279,
+   "right_range": [
+    0.4955,
+    0.5596
+   ],
+   "lean_profit": -0.0157,
+   "scale": 4.6469,
+   "weights": [
+    0.0647,
+    0.2092
+   ],
+   "least": 0.02,
+   "early_profit": -0.0052,
+   "picks": 22,
+   "won": 0.7273,
+   "profit": 0.3923,
+   "profit_range": [
+    0.0758,
+    0.6708
+   ],
+   "luck": 0.0192,
+   "unders": 0.5455,
+   "blind_under": -0.0318,
+   "books": {
+    "picks": 60,
+    "won": 0.7,
+    "profit": 0.2918,
+    "profit_range": [
+     0.0191,
+     0.5438
+    ],
+    "luck": 0.0403
+   },
+   "edge": false
+  },
+  "def_sacks": {
+   "chosen_on": 2328,
+   "lines": 1493,
+   "our_miss": 0.4759,
+   "line_miss": 0.5466,
+   "closer": [
+    0.0606,
+    0.0802
+   ],
+   "right": 0.6838,
+   "right_range": [
+    0.661,
+    0.7051
+   ],
+   "lean_profit": 0.0604,
+   "scale": 0.5558,
+   "weights": [
+    -0.2421,
+    0.533
+   ],
+   "least": 0,
+   "early_profit": 0.0721,
+   "picks": 1356,
+   "won": 0.7295,
+   "profit": 0.0863,
+   "profit_range": [
+    0.0524,
+    0.1179
+   ],
+   "luck": 0.0,
+   "unders": 0.9978,
+   "blind_under": 0.0762,
+   "books": {
+    "picks": 718,
+    "won": 0.7033,
+    "profit": 0.0485,
+    "profit_range": [
+     0.0018,
+     0.0931
+    ],
+    "luck": 0.044
+   },
+   "edge": false
+  },
+  "fg_made": {
+   "chosen_on": 838,
+   "lines": 677,
+   "our_miss": 0.9941,
+   "line_miss": 1.0059,
+   "closer": [
+    -0.0005,
+    0.0244
+   ],
+   "right": 0.5444,
+   "right_range": [
+    0.5143,
+    0.5748
+   ],
+   "lean_profit": -0.0179,
+   "scale": 1.0203,
+   "weights": [
+    0.0666,
+    0.2549
+   ],
+   "least": 0,
+   "early_profit": -0.0288,
+   "picks": 90,
+   "won": 0.5,
+   "profit": -0.0996,
+   "profit_range": [
+    -0.2495,
+    0.0555
+   ],
+   "luck": 0.8508,
+   "unders": 0.0222,
+   "blind_under": -0.0826,
+   "books": {
+    "picks": 99,
+    "won": 0.4949,
+    "profit": -0.1066,
+    "profit_range": [
+     -0.2528,
+     0.0447
+    ],
+    "luck": 0.876
+   },
+   "edge": false
+  },
+  "kicking_points": {
+   "chosen_on": 1085,
+   "lines": 683,
+   "our_miss": 2.9425,
+   "line_miss": 2.9385,
+   "closer": [
+    -0.0456,
+    0.0365
+   ],
+   "right": 0.5286,
+   "right_range": [
+    0.4993,
+    0.5583
+   ],
+   "lean_profit": -0.0256,
+   "scale": 2.9664,
+   "weights": [
+    0.1019,
+    0.2169
+   ],
+   "least": 0.02,
+   "early_profit": -0.0676,
+   "picks": 23,
+   "won": 0.5217,
+   "profit": -0.023,
+   "profit_range": [
+    -0.3497,
+    0.326
+   ],
+   "luck": 0.5295,
+   "unders": 0.0435,
+   "blind_under": -0.0914,
+   "books": {
+    "picks": 63,
+    "won": 0.5873,
+    "profit": 0.0719,
+    "profit_range": [
+     -0.1836,
+     0.3183
+    ],
+    "luck": 0.3205
+   },
+   "edge": false
+  },
+  "passing_interceptions": {
+   "chosen_on": 1018,
+   "lines": 675,
+   "our_miss": 0.6734,
+   "line_miss": 0.6852,
+   "closer": [
+    -0.0018,
+    0.0258
+   ],
+   "right": 0.5111,
+   "right_range": [
+    0.4813,
+    0.5422
+   ],
+   "lean_profit": -0.0313,
+   "scale": 0.7083,
+   "weights": [
+    -0.1611,
+    0.2133
+   ],
+   "least": 0.06,
+   "early_profit": -0.0241,
+   "picks": 0,
+   "edge": false
+  },
+  "passing_rushing_yards": {
+   "chosen_on": 994,
+   "lines": 641,
+   "our_miss": 58.5819,
+   "line_miss": 56.9969,
+   "closer": [
+    -2.8495,
+    -0.3042
+   ],
+   "right": 0.5039,
+   "right_range": [
+    0.4708,
+    0.5364
+   ],
+   "lean_profit": -0.0521,
+   "scale": 59.5976,
+   "weights": [
+    0.037,
+    0.1559
+   ],
+   "least": 0.1,
+   "early_profit": -0.2367,
+   "picks": 0,
+   "edge": false
+  },
+  "passing_tds": {
+   "chosen_on": 1014,
+   "lines": 663,
+   "our_miss": 0.9074,
+   "line_miss": 0.9434,
+   "closer": [
+    0.0172,
+    0.0555
+   ],
+   "right": 0.5569,
+   "right_range": [
+    0.5244,
+    0.5898
+   ],
+   "lean_profit": -0.0668,
+   "scale": 0.891,
+   "weights": [
+    0.0221,
+    -0.0976
+   ],
+   "least": 0.08,
+   "early_profit": -0.1805,
+   "picks": 0,
+   "edge": false
+  },
+  "passing_yards": {
+   "chosen_on": 1014,
+   "lines": 661,
+   "our_miss": 57.0194,
+   "line_miss": 56.1498,
+   "closer": [
+    -2.1359,
+    0.3623
+   ],
+   "right": 0.5038,
+   "right_range": [
+    0.4713,
+    0.5372
+   ],
+   "lean_profit": -0.0476,
+   "scale": 58.1972,
+   "weights": [
+    0.0334,
+    0.2286
+   ],
+   "least": 0,
+   "early_profit": 0.0342,
+   "picks": 97,
+   "won": 0.5258,
+   "profit": -0.0044,
+   "profit_range": [
+    -0.1711,
+    0.1528
+   ],
+   "luck": 0.5335,
+   "unders": 0.2887,
+   "blind_under": -0.0723,
+   "books": {
+    "picks": 357,
+    "won": 0.5686,
+    "profit": 0.0788,
+    "profit_range": [
+     -0.0464,
+     0.2064
+    ],
+    "luck": 0.1565
+   },
+   "edge": false
+  },
+  "pat_made": {
+   "chosen_on": 844,
+   "lines": 675,
+   "our_miss": 1.068,
+   "line_miss": 1.1052,
+   "closer": [
+    0.0163,
+    0.0578
+   ],
+   "right": 0.5556,
+   "right_range": [
+    0.5244,
+    0.5858
+   ],
+   "lean_profit": -0.0659,
+   "scale": 1.1327,
+   "weights": [
+    -0.0355,
+    0.0732
+   ],
+   "least": 0.02,
+   "early_profit": -0.1398,
+   "picks": 0,
+   "edge": false
+  },
+  "receiving_yards": {
+   "chosen_on": 6762,
+   "lines": 4567,
+   "our_miss": 19.3835,
+   "line_miss": 18.6633,
+   "closer": [
+    -0.8867,
+    -0.5575
+   ],
+   "right": 0.4924,
+   "right_range": [
+    0.48,
+    0.5045
+   ],
+   "lean_profit": -0.0669,
+   "scale": 19.5765,
+   "weights": [
+    -0.0945,
+    0.1939
+   ],
+   "least": 0,
+   "early_profit": 0.0305,
+   "picks": 722,
+   "won": 0.5728,
+   "profit": 0.0862,
+   "profit_range": [
+    0.0282,
+    0.1449
+   ],
+   "luck": 0.0063,
+   "unders": 0.9723,
+   "blind_under": 0.0107,
+   "books": {
+    "picks": 2139,
+    "won": 0.5666,
+    "profit": 0.0756,
+    "profit_range": [
+     0.0242,
+     0.1292
+    ],
+    "luck": 0.0077
+   },
+   "edge": false
+  },
+  "receptions": {
+   "chosen_on": 6284,
+   "lines": 4463,
+   "our_miss": 1.4619,
+   "line_miss": 1.461,
+   "closer": [
+    -0.0145,
+    0.0119
+   ],
+   "right": 0.5372,
+   "right_range": [
+    0.5249,
+    0.5496
+   ],
+   "lean_profit": -0.0386,
+   "scale": 1.5575,
+   "weights": [
+    -0.0787,
+    0.1871
+   ],
+   "least": 0.04,
+   "early_profit": 0.1237,
+   "picks": 103,
+   "won": 0.5196,
+   "profit": -0.0432,
+   "profit_range": [
+    -0.1846,
+    0.1041
+   ],
+   "luck": 0.696,
+   "unders": 1.0,
+   "blind_under": 0.0164,
+   "books": {
+    "picks": 308,
+    "won": 0.5195,
+    "profit": -0.047,
+    "profit_range": [
+     -0.1725,
+     0.0814
+    ],
+    "luck": 0.73
+   },
+   "edge": false
+  },
+  "rushing_receiving_yards": {
+   "chosen_on": 4093,
+   "lines": 2141,
+   "our_miss": 26.0342,
+   "line_miss": 25.4951,
+   "closer": [
+    -0.8586,
+    -0.2234
+   ],
+   "right": 0.5305,
+   "right_range": [
+    0.5128,
+    0.5486
+   ],
+   "lean_profit": -0.0061,
+   "scale": 25.0435,
+   "weights": [
+    -0.1088,
+    0.1526
+   ],
+   "least": 0,
+   "early_profit": 0.0061,
+   "picks": 410,
+   "won": 0.622,
+   "profit": 0.1675,
+   "profit_range": [
+    0.0963,
+    0.2404
+   ],
+   "luck": 0.0003,
+   "unders": 0.9976,
+   "blind_under": 0.0003,
+   "books": {
+    "picks": 743,
+    "won": 0.6124,
+    "profit": 0.1499,
+    "profit_range": [
+     0.0784,
+     0.2221
+    ],
+    "luck": 0.001
+   },
+   "edge": true
+  },
+  "rushing_yards": {
+   "chosen_on": 2979,
+   "lines": 2061,
+   "our_miss": 18.289,
+   "line_miss": 17.6715,
+   "closer": [
+    -0.8578,
+    -0.3717
+   ],
+   "right": 0.5073,
+   "right_range": [
+    0.4891,
+    0.5257
+   ],
+   "lean_profit": -0.0359,
+   "scale": 18.0785,
+   "weights": [
+    -0.1694,
+    0.206
+   ],
+   "least": 0,
+   "early_profit": 0.0282,
+   "picks": 1361,
+   "won": 0.5565,
+   "profit": 0.0506,
+   "profit_range": [
+    0.0111,
+    0.089
+   ],
+   "luck": 0.02,
+   "unders": 0.9978,
+   "blind_under": 0.0149,
+   "books": {
+    "picks": 3759,
+    "won": 0.5424,
+    "profit": 0.025,
+    "profit_range": [
+     -0.0141,
+     0.0641
+    ],
+    "luck": 0.144
+   },
+   "edge": false
+  },
+  "tackles": {
+   "chosen_on": 5242,
+   "lines": 3636,
+   "our_miss": 2.0317,
+   "line_miss": 2.0736,
+   "closer": [
+    0.0229,
+    0.0608
+   ],
+   "right": 0.5661,
+   "right_range": [
+    0.5523,
+    0.5804
+   ],
+   "lean_profit": 0.0283,
+   "scale": 2.0133,
+   "weights": [
+    -0.0171,
+    0.3646
+   ],
+   "least": 0,
+   "early_profit": 0.0666,
+   "picks": 1000,
+   "won": 0.6199,
+   "profit": 0.1223,
+   "profit_range": [
+    0.0756,
+    0.1681
+   ],
+   "luck": 0.0,
+   "unders": 0.841,
+   "blind_under": 0.0298,
+   "books": {
+    "picks": 779,
+    "won": 0.6239,
+    "profit": 0.1295,
+    "profit_range": [
+     0.0773,
+     0.1812
+    ],
+    "luck": 0.0
+   },
+   "edge": true
+  }
+ },
+ "tried": 96,
+ "picks": 5504,
+ "profit": 0.0853,
+ "profit_range": [
+  0.0643,
+  0.1065
+ ]
+}

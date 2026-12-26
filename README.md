@@ -10,6 +10,7 @@ Trains NFL models and saves what they predict. Its parts:
 | Season simulation | Playoff, seed and title chances | [season/](season/README.md) |
 | Game reviews | Actual against projected, and why each game missed | [review/](review/README.md) |
 | Play Value | Team ratings from single plays | [playvalue/](playvalue/README.md) |
+| Player props | Our numbers against prop lines, tested stat by stat | [props/](props/README.md) |
 | Website files | Writes the data the website reads | `webdata/` |
 | Win percentage models | Refits registered models week by week and builds reports. | `src/`, `model_runner.py` |
 
@@ -23,6 +24,7 @@ Trains NFL models and saves what they predict. Its parts:
 | [Open-Meteo](https://open-meteo.com) forecasts | matchup, upcoming outdoor games |
 | [GDELT](https://www.gdeltproject.org) news tone | matchup, only when downloaded |
 | [nfl-madden-data](https://github.com/theedgepredictor/nfl-madden-data) | matchup, launch ratings |
+| [odds-data](https://github.com/theedgepredictor/odds-data) player props | props |
 | [fantasy-data-pump](https://github.com/theedgepredictor/fantasy-data-pump) ESPN projections | `matchup.backtest`, comparison only |
 | [nfl-feature-store](https://github.com/theedgepredictor/nfl-feature-store) `event/regular_season_game` | `src/` |
 | ESPN API (`espn_api_orm`) | `src/utils.py` |
@@ -54,7 +56,7 @@ python ratings_runner.py    # --rebuild works every season out again
 python -m pytest matchup/tests
 ```
 
-`python -m webdata --season 2026 --week 16 --out <folder>` writes the website's files.
+`python -m webdata --season 2026 --week 16 --out <folder>` writes the website's files. `python -m props.publish --site <folder>` then adds the prop lines.
 
 `MATCHUP_DATA` moves the download cache. Method, measured results and limits are in [matchup/README.md](matchup/README.md).
 
