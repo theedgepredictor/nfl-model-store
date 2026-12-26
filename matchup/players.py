@@ -106,14 +106,19 @@ def usable(b, stat):
     return ok & (b.pos.ne("QB") | b.qb1.eq(1))
 
 
-def fit_predict(b, stat, train, test, drop=(), **kw):
+def fit(b, stat, train, drop=(), **kw):
+    """The fitted model for one stat and the columns it reads."""
     from lightgbm import LGBMRegressor
     c = [x for x in cols(stat) if x not in drop]
     y = b.loc[train, stat].fillna(0)  # a player who sat out had nothing: the projection carries that risk
     p = dict(objective="poisson") if STATS[stat][1] == "count" else {}
     trees = 220 if len(STATS[stat][0]) == 1 else 400  # passers and kickers have a tenth of the rows
     m = LGBMRegressor(**lgb_params(n_estimators=trees, learning_rate=.03, num_leaves=15, min_child_samples=100, **p, **kw))
-    m.fit(b.loc[train, c], y.clip(lower=0) if p else y)
+    return m.fit(b.loc[train, c], y.clip(lower=0) if p else y), c
+
+
+def fit_predict(b, stat, train, test, drop=(), **kw):
+    m, c = fit(b, stat, train, drop, **kw)
     return m.predict(b.loc[test, c])
 
 

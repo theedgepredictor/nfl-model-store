@@ -1,5 +1,7 @@
 # nfl-model-store
 
+**What we run today:** [the models and the KPIs each one uses](docs/models.md).
+
 ****
 
 ## ETL Process for training ML models and generating downstream predictions

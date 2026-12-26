@@ -15,6 +15,7 @@ pip install -r matchup/requirements.txt
 python -m matchup.project  --season 2026 --week 16 --out week.json --refresh
 python -m matchup.backtest --season 2026
 python -m matchup.score    data/matchup_projections/*.json   # saved weeks, once played
+python -m matchup.importance --season 2026   # which KPIs each model leans on, into docs/
 python -m pytest matchup/tests
 ```
 
