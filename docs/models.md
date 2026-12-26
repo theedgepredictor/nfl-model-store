@@ -14,13 +14,13 @@ nflverse files ─► 1 player ratings ─► 2 expected snaps ─► unit stren
 | --- | --- | --- | --- | --- | --- |
 | 1 | Player ratings | 0-99 rating, every position but kickers | Kalman filter, five settings per position | Settings fitted on games to 2018 | `matchup/ratings.py` |
 | 2 | Expected snaps | Share of the unit's snaps | Boosted trees (LightGBM) | The six seasons before | `matchup/features.py` |
-| 3 | Team stats | 14 stats, including points | Ridge regression | Every season since 2014 before this one, recent ones count more | `matchup/teams.py` |
+| 3 | Team stats | 19 stats, including points | Ridge regression | Every season since 2014 before this one, recent ones count more | `matchup/teams.py` |
 | 4 | Winner | Margin and win chance | Difference of the two point projections on a bell curve, 13 points wide | | `matchup/teams.py` |
-| 5 | Player stats | 20 stats, one model each | Boosted trees (LightGBM) | The seven seasons before | `matchup/players.py` |
+| 5 | Player stats | 29 stats, one model each | Boosted trees (LightGBM). Passers half ridge. Kickers a Poisson straight line | Trees: the seven seasons before | `matchup/players.py` |
 | 6 | Season simulation | Playoff, seed and title chances | 20,000 simulated seasons | | `season/` |
 | 7 | Play Value | Offense, defense, special teams rating | Weighted play outcomes, adjusted for opponent | Weights fitted to 2010 | `playvalue/` |
 
-Accuracy and what was tried and dropped: [matchup](../matchup/README.md), [season](../season/README.md), [Play Value](../playvalue/README.md).
+Accuracy and what was tried and dropped: [matchup](../matchup/README.md), [game reviews](../review/README.md), [season](../season/README.md), [Play Value](../playvalue/README.md).
 
 ## 1. Player ratings
 
@@ -46,7 +46,7 @@ A player ruled out gets none. The expected starting quarterback gets 96%.
 ## 3. Team stats
 
 Points, pass attempts, completions, passing yards and touchdowns, interceptions, sacks taken, rushes, rushing yards and
-touchdowns, total yards, turnovers, penalty yards and first downs. Every stat is fitted twice from the same KPIs: once without betting
+touchdowns, total yards, turnovers, penalty yards, first downs, plays, pass rate, third-down rate, and red zone trips and touchdowns. Every stat is fitted twice from the same KPIs: once without betting
 lines and once with the line added. The projected points use the line when there is one, and our own points and winner never do.
 
 | KPI group | What is in it, for both teams |
@@ -69,14 +69,24 @@ Margin is one team's projected points minus the other's. The win chance is where
 
 | Players | Stats |
 | --- | --- |
-| Quarterbacks | Attempts, completions, passing yards, passing touchdowns, interceptions, sacks taken |
-| Runners and receivers | Rushes, rushing yards and touchdowns, targets, receptions, receiving yards and touchdowns |
-| Defenders | Tackles, sacks, tackles for loss, passes defended, interceptions |
-| Kickers | Field goals and extra points made |
+| Quarterbacks | Attempts, completions, passing yards, air yards, first downs and touchdowns, interceptions, sacks taken |
+| Runners and receivers | Rushes, rushing yards, touchdowns and first downs, share of team rushes; targets, share of team targets, receptions, receiving yards, air yards, touchdowns and first downs |
+| Defenders | Tackles, sacks, quarterback hits, tackles for loss, passes defended, interceptions |
+| Kickers | Field goals tried and made, extra points made |
 
-Each model reads the player's expected snaps, his own recent and longer-run numbers, his rating, what the opponent allows the
-position, the opposing unit's strength, the team's projected volume and points, teammates' injuries and the weather. These models use
-the betting line by default. Rushing and receiving stats are then moved halfway toward adding up to the team's projection.
+The tree models read the player's expected snaps, his own recent and longer-run numbers, his rating, what the opponent allows the
+position, the opposing unit's strength, the team's projected volume and points, teammates' injuries and the weather. They use
+the betting line by default. On top of that:
+
+| Stats | Extra |
+| --- | --- |
+| Passing | Half of each projection is a ridge model on finished starts and pulled rates (`matchup/passing.py`) |
+| Rushes, rushing yards, share of rushes | Who is back or out, the lead role, goal line and quarterback runs (`matchup/rushing.py`). Rushes and yards are averaged with a route through share of team rushes |
+| Targets, receptions, receiving yards | Targets per snap and draft pick (`matchup/receiving.py`) |
+| Kickers | Expected points both ways, indoors, wind and cold |
+
+Stats with a team total are moved halfway toward adding up to the team's projection. Each number also gets an 80% range or, for rare
+things, the chance of at least one (`matchup/ranges.py`).
 
 ## 6. Season simulation
 
@@ -94,6 +104,9 @@ ratings yet.
 winner from spread, Elo and recent team averages. They need a local MLflow server and are not part of the weekly projections.
 
 ## Reading the importances
+
+The saved importance tables were made before the current player models. `matchup.importance` reads the trees only, so it does not
+describe the ridge half of passing or the kicker models.
 
 - Boosted trees: share of the error removed by splits on the KPI. Ridge: share of the total weight, all KPIs on the same scale.
 - A share says what the model leans on. It does not say the KPI causes the result.

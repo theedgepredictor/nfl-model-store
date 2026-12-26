@@ -169,3 +169,7 @@ data/matchup_cache/
 # published ratings used as a private yardstick, and saved picks
 data/published_ratings/
 data/playvalue_picks/
+data/review_cache/
+# past seasons are 9 MB each: python -m review.run --season <year>
+data/game_reviews/20[01]*_*.json
+data/game_reviews/202[0-5]_*.json
