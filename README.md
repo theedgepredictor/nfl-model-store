@@ -1,10 +1,14 @@
 # nfl-model-store
 
-Trains NFL models and saves what they predict. Two independent parts:
+Trains NFL models and saves what they predict. Its parts:
 
 | Part | What it does | Code |
 | --- | --- | --- |
 | Matchup projections and ratings | One week of games: player ratings and stat lines, team stats, points, winner. Prototype. | [matchup/](matchup/README.md) |
+| Season simulation | Playoff, seed and title chances | [season/](season/README.md) |
+| Game reviews | Actual against projected, and why each game missed | [review/](review/README.md) |
+| Play Value | Team ratings from single plays | [playvalue/](playvalue/README.md) |
+| Website files | Writes the data the website reads | `webdata/` |
 | Win percentage models | Refits registered models week by week and builds reports. | `src/`, `model_runner.py` |
 
 ## Data
@@ -27,6 +31,8 @@ Trains NFL models and saves what they predict. Two independent parts:
 | --- | --- | --- |
 | `data/matchup_projections/<season>_<week>.json` | Per game: kickoff, weather, betting line, and for each side points and win chance with (`points`, `win`) and without (`own_points`, `own_win`) the line, team stats, players | 2026 week 16 |
 | `data/ratings/<season>.parquet` | One row per player and week, 2013 on. [Columns](data/ratings/README.md) | none committed yet |
+| `data/season_sim/` | `<season>.json` (season chances) and `backtest.json` | 2026 |
+| `data/game_reviews/` | `<season>_<week>.json`, `index.json`, `ideas.json` | 2026 weeks 1-15 |
 | `data/predictions/win_percentage/<run>/<season>.parquet` | `home_team`, `away_team`, `season`, `week`, `away_team_win`, `prediction`, `model_uuid`, `updated_at` | 2022-2024 |
 | `data/inference_report/<season>.parquet` | Each game with its line, win chances from Elo and both runs, and the Vegas pick (`away_wp_vegas` is 1 for a negative spread, 0 otherwise) | 2022-2024 |
 | `data/evaluation_report/<season>.parquet` | The same plus results and errors | 2022-2024 |
@@ -45,6 +51,8 @@ python -m matchup.news      # optional news tone download, about an hour the fir
 python ratings_runner.py    # --rebuild works every season out again
 python -m pytest matchup/tests
 ```
+
+`python -m webdata --season 2026 --week 16 --out <folder>` writes the website's files.
 
 `MATCHUP_DATA` moves the download cache. Method, measured results and limits are in [matchup/README.md](matchup/README.md).
 

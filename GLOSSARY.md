@@ -45,6 +45,24 @@ A team's offense and defense level going into a game, allowing for who it played
 **Factor**:
 A named group of inputs about a game, such as weather or coaching, whose worth is measured by leaving it out.
 
+### Season, reviews and Play Value
+
+**Season chances**:
+A team's chance of the playoffs, division, first seed, conference and Super Bowl, counted over many simulated seasons.
+_Avoid_: Playoff odds, when meaning ours
+
+**Range**:
+The low and high meant to hold a projected number in 80% of games.
+
+**Game review**:
+A finished game's actual results against its projection, with the causes of the miss.
+
+**Rebuilt projection**:
+A projection remade after its game. Not part of the live record.
+
+**Play Value**:
+A team's offense, defense and special teams rating from single plays, against an average team.
+
 ### Model registry
 
 **Win percentage model**:
