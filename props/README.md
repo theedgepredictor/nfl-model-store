@@ -42,7 +42,7 @@ A winner is shown as a plain comparison until it also wins on weeks the test nev
 
 ## The paper bets
 
-`bets.json` puts $100 on every pick each stat's rule makes, proven or not, at the consensus price. A bet can change until kickoff, is locked then, and is graded from the box score. Nothing is bet on a player ruled out, nor on his team while our numbers still give him a role: ESPN has the inactive lists 90 minutes before kickoff, a day before our numbers do. Totals come for the proven stats, for all bets and by stat, with the chance that the profit is luck. These lines are always taken before kickoff, which the past ones cannot all show, so this is the cleanest test here.
+`bets.json` puts $100 on every pick each stat's rule makes, proven or not, at the consensus price. A bet can change until kickoff, is locked then, and is graded from the box score. Nothing is bet on a player ruled out, nor on his team while our numbers still give him a role: ESPN has the inactive lists 90 minutes before kickoff, a day before our numbers do. If that list cannot be read, no new bets are made and the ones already placed stay as they were at the last good read. A player ruled out since then is refunded, but bets on his teammates stay and count. Totals come for the proven stats, for all bets and by stat, with the chance that the profit is luck. These lines are always taken before kickoff, which the past ones cannot all show, so this is the cleanest test here.
 
 ## Limits
 

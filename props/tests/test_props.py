@@ -1,6 +1,9 @@
 """Offline tests on made-up lines: python -m pytest props/tests"""
+import io
+
 import numpy as np
 import pandas as pd
+import pytest
 
 from props import backtest, lines, publish
 
@@ -150,3 +153,15 @@ def test_no_bet_where_the_news_is_ahead_of_our_numbers():
 def test_an_edge_needs_the_whole_check():
     x = lines.match(lines.pair(pd.DataFrame(raw(pid="p1"))), GAMES, ROSTER)
     assert [publish.build(site(), x, record(True, (2026, 6, w)), None, NOW)["games"]["g1"][0]["pick"] for w in (14, 15)] == [None, "over"]
+
+
+def test_without_injury_news_placed_bets_stay_and_none_are_added(monkeypatch):
+    x = lines.match(lines.pair(pd.DataFrame(raw(pid="p1"))), GAMES, ROSTER)
+    old = publish.ledger(2026, publish.grade(publish.place(site(), publish.build(site(), x, record(False), None, NOW), None, NOW), dict(games={}, stats={}, counted=set(), played=set())))
+    fresh = publish.build(site(), x.assign(line=70.5, base=70.5), record(False), None, NOW)
+    assert [b["line"] for b in publish.place(site(), fresh, old, NOW, blind=True)] == [60.5]
+    assert publish.place(site(), fresh, None, NOW, blind=True) == []
+    monkeypatch.setattr(publish.data, "read", lambda *a: pd.DataFrame(dict(gsis_id=["p1"], espn_id=["1"])))
+    monkeypatch.setattr(publish.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b'{"injuries": []}'))
+    with pytest.raises(ValueError):
+        publish.ruled_out()

@@ -4,6 +4,7 @@ Reads that folder's week.json, so the numbers here are the ones on the game page
 props.json: every line beside our number. bets.json: $100 on each pick the rules make, locked at kickoff and graded afterwards.
 """
 import argparse
+import http.client
 import json
 import re
 import urllib.request
@@ -45,6 +46,8 @@ def ruled_out():
     with urllib.request.urlopen(NEWS, timeout=60) as r:
         teams_ = json.load(r)["injuries"]
     links = [i["athlete"]["links"][0]["href"] for t in teams_ for i in t["injuries"] if i["status"] == "Out" and i["athlete"].get("links")]
+    if not links:
+        raise ValueError("empty injury list")
     return {ids.get(m[1]) for m in (re.search(r"/id/(\d+)", u) for u in links) if m} - {None}
 
 
@@ -91,16 +94,16 @@ def build(week, x, record, old, now):
                 record={s: dict({k: r.get(k) for k in RECORD}, passed=record["stats"][s]["edge"], edge=r["edge"]) for s, r in proven.items()}, games=games)
 
 
-def place(week, props, old, now):
-    """The bets so far. Started games keep theirs; the ones still to come are replaced with today's."""
+def place(week, props, old, now, blind=False):
+    """The bets so far. Started games keep theirs; the ones still to come are replaced with today's, or left as they are when `blind`: without injury news."""
     start = {g["id"]: g["kickoff"] for g in week["games"]}
     kept = []
     for b in old["bets"] if old and old["season"] == week["season"] else []:
         k = b["kickoff"] if utc(b["kickoff"]) <= now else start.get(b["game"], b["kickoff"])  # once locked, a game moved to later does not reopen it
-        if pd.Timestamp(b["updated"]).tz_localize(None) < utc(k) <= now:
+        if pd.Timestamp(b["updated"]).tz_localize(None) < utc(k) and (blind or utc(k) <= now):
             kept.append(dict(b, kickoff=k))
     locked = {b["game"] for b in kept}
-    new = [dict(game=g, week=week["week"], kickoff=start[g], id=r.get("id"), name=r.get("name"), team=r.get("team"), stat=r["stat"], side=r["rule"], line=r["line"],
+    new = [] if blind else [dict(game=g, week=week["week"], kickoff=start[g], id=r.get("id"), name=r.get("name"), team=r.get("team"), stat=r["stat"], side=r["rule"], line=r["line"],
                 over=r["over"], under=r["under"], ours=r["ours"], updated=r["updated"], edge=r["pick"] is not None)
            for g, rs in props["games"].items() if g not in locked and utc(start[g]) > now for r in rs if r["rule"]]
     return kept + new
@@ -173,13 +176,15 @@ def main():
     # the schedule was downloaded moments ago by webdata, and gives its lines no time of their own
     x = pd.concat([x[lines.usable(x)], lines.game_lines(games[games.week.eq(week["week"])]).assign(updated=now)], ignore_index=True)
     props = build(week, x, record, old["props"], now)
+    blind = False
     try:
         hold(week, props, ruled_out())
-    except (OSError, ValueError, KeyError) as e:  # without the news no bet is safe to make; the lines still show
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as e:  # without the news no new bet is safe to make; the lines still show
+        blind = True
         print(f"::warning::no injury news, so no new bets: {e!r}")
         for r in (r for g in week["games"] if utc(g["kickoff"]) > now for r in props["games"].get(g["id"], [])):
             r["rule"] = r["pick"] = None
-    bets = ledger(season, grade(place(week, props, old["bets"], now), results(season)))
+    bets = ledger(season, grade(place(week, props, old["bets"], now, blind), results(season)))
     for name, d in (("props", props), ("bets", bets)):
         (site / f"{name}.json").write_text(json.dumps(d, ensure_ascii=False, allow_nan=False), "utf8")
     print(f"{sum(map(len, props['games'].values()))} lines in {len(props['games'])} games; {bets['all']['bets']} bets graded, {bets['all']['open']} open")
