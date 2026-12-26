@@ -73,7 +73,8 @@ def build(world, season, sims=20000, tau=TAU, seed=1, rate=strength.rate, previo
     shown += playoff
     past = world.games[(world.games.playoff == 0) & world.games.season.between(2017, season - 1) & world.games.result.notna()]
     tie_rate = float((past.result == 0).mean()) if len(past) else 0.0
-    chances, seeds, wins, drawn = simulate.run(games, season, rating, home_edge, sims, tau, seed, tie_rate, decided, priced)
+    chances, seeds, wins, drawn = simulate.run(games, season, rating, home_edge, sims, tau, seed, tie_rate, decided, priced,
+                                               {(r.home_team, r.away_team) for r in post[post.game_type == "WC"].itertuples()})
     status = simulate.settled(games, season)
     record = {t: [0, 0, 0] for t in DIV}
     for h, a, m, _ in games:
@@ -101,7 +102,7 @@ def build(world, season, sims=20000, tau=TAU, seed=1, rate=strength.rate, previo
                   status={k: status[t].get(k, "open") for k in simulate.OUTCOMES},
                   seed_chances=[round(x, 4) for x in seeds[t]])
              for t in DIV]
-    teams.sort(key=lambda x: (-x["chances"]["super_bowl"], -x["chances"]["playoffs"], x["code"]))
+    teams.sort(key=lambda x: (-chances["super_bowl"][x["code"]], -chances["playoffs"][x["code"]], x["code"]))
     return dict(made=pd.Timestamp.now(tz="UTC").isoformat(), season=season, week=week, runs=sims, random_seed=seed,
                 model=model_version(), strength_doubt_points=tau, home_edge_points=round(home_edge, 2), tie_rate=round(tie_rate, 4),
                 runs_needing_a_random_draw=round(drawn, 4),

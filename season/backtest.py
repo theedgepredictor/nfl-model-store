@@ -40,7 +40,7 @@ def main():
     w = project.load_world(a.season)
     seasons = range(a.first, a.season)
     runs = []
-    variants = [("this", h, partial(strength.rate, halflife=h), tau) for h in a.halflives for tau in a.taus]
+    variants = [("this", h, partial(strength.rate, halflife=h), tau) for h in sorted({*a.halflives, strength.HALFLIFE}) for tau in sorted({*a.taus, project.TAU})]
     variants.append(("elo", strength.HALFLIFE, strength.rate_elo, project.TAU))
     for name, h, rate, tau in variants:
         for season in seasons:

@@ -89,6 +89,20 @@ def test_a_cancelled_game_and_a_tie_do_not_clinch_the_wrong_team():
     assert simulate.settled(games, 2022)[b].get("division") != "clinched"
 
 
+def test_drawn_seeds_follow_the_first_round_really_played():
+    """Two identical division mates, so only the draw orders them: every run must use the order that was really played."""
+    x, y = DIVISIONS["AFC East"].split()[:2]
+    power = {t: -i for i, t in enumerate(TEAMS)}
+    power[x] = power[y] = 1
+    games = [(h, a, float((power[h] > power[a]) - (power[h] < power[a])), 0.0) for h, a, _, _ in schedule()]
+    rating = dict.fromkeys(TEAMS, 0.0)
+    for first, second in ((x, y), (y, x)):
+        table = Table([g[:3] for g in games], {t: 2 if t == first else 1 if t == second else 0 for t in TEAMS})
+        real = set().union(*(simulate.first_round(table.seeds(c, 7)[0]) for c in CONFERENCES))
+        division = simulate.run(games, 2024, rating, 0, sims=50, wildcard=real)[0]["division"]
+        assert division[first] == 1 and division[second] == 0
+
+
 def test_a_team_beaten_in_the_playoffs_never_comes_back():
     games = schedule()
     rating = dict.fromkeys(TEAMS, 0.0)

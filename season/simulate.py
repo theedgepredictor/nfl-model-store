@@ -28,7 +28,12 @@ def bracket(seeds, play):
     return seeds[alive[0]]
 
 
-def run(games, season, rating, home_edge, sims=20000, tau=0.0, seed=1, tie_rate=0.0, decided=None, priced=None):
+def first_round(seeds):
+    n = len(seeds)
+    return {(seeds[i], seeds[n - 1 - (i - (8 - n))]) for i in range(8 - n, 4)}
+
+
+def run(games, season, rating, home_edge, sims=20000, tau=0.0, seed=1, tie_rate=0.0, decided=None, priced=None, wildcard=frozenset()):
     """Play the season `sims` times.
 
     games: regular-season rows of (home, away, result, expected). `result` is the home margin of a finished game, else None.
@@ -37,6 +42,7 @@ def run(games, season, rating, home_edge, sims=20000, tau=0.0, seed=1, tie_rate=
     better all the way through. The luck of each game is narrowed to match, so every game's average chance stays the model's.
     decided: {frozenset(two teams): winner} for playoff games already played.
     priced: {frozenset(two teams): (home, expected margin)} for playoff games scheduled and not finished.
+    wildcard: {(home, away)} of the real first round, once it is set; a run's seeding has to produce these games.
     Returns (chances, chance of each seed, average final wins, share of runs that needed a random draw).
     """
     rng = np.random.default_rng(seed)
@@ -55,7 +61,14 @@ def run(games, season, rating, home_edge, sims=20000, tau=0.0, seed=1, tie_rate=
     decided, priced = decided or {}, priced or {}
     lost = {t for two, winner in decided.items() for t in two if t != winner}
     for i in range(sims):
-        table = Table(done + [(g[0], g[1], m) for g, m in zip(todo, margins[i].tolist())], dict(zip(TEAMS, coins[i].tolist())))
+        results = done + [(g[0], g[1], m) for g, m in zip(todo, margins[i].tolist())]
+        coin = coins[i]
+        for _ in range(100):
+            table = Table(results, dict(zip(TEAMS, coin.tolist())))
+            field = [table.seeds(c, spots(season)) for c in CONFERENCES]
+            if wildcard <= set().union(*(first_round(s) for s, _ in field)):
+                break
+            coin = rng.random(32)  # a drawn tie went against the games really played: draw it again
         wins.update(table.w)
         strength = {t: rating[t] + o for t, o in zip(TEAMS, off[i].tolist())}
 
@@ -69,8 +82,7 @@ def run(games, season, rating, home_edge, sims=20000, tau=0.0, seed=1, tie_rate=
             doubt = strength[home] - rating[home] - strength[away] + rating[away]
             return (expected if host == home else -expected) + doubt + rng.normal(0, luck) > 0
         champs = []
-        for c in CONFERENCES:
-            seeds, winners = table.seeds(c, spots(season))
+        for seeds, winners in field:
             count["playoffs"].update(seeds)
             count["division"].update(winners)
             count["first_seed"][seeds[0]] += 1

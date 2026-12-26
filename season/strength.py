@@ -31,7 +31,9 @@ def smooth(f, s, halflife):
 
 def rate_elo(world, season, week, halflife=HALFLIFE):
     """The same, from Elo alone: the yardstick the backtest has to beat."""
-    f = known_rows(world.teams, season, week).sort_values("week").drop_duplicates("team", keep="last")
+    f = world.teams[world.teams.season == season].sort_values("week")
+    # `elo` is pre-game, so a team on a bye is read from its next game, which includes its latest result
+    f = pd.concat([f[f.week >= week].drop_duplicates("team"), f.drop_duplicates("team", keep="last")]).drop_duplicates("team")
     s = f.set_index("team").elo * 100 / 25  # `elo` is (rating - 1500) / 100, and 25 rating points make one point
     return (s - s.mean()).to_dict(), 1.8, {}
 

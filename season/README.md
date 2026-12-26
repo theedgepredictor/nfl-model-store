@@ -23,7 +23,7 @@ Run `season.project` before each day's first kickoff: a game under way keeps the
 | --- | --- |
 | `season`, `week`, `made`, `runs`, `random_seed`, `model` | what was run |
 | `champion` | the most likely Super Bowl winner |
-| `teams[]` | `code`, `conference`, `division`, `wins`, `losses`, `ties`, `rating` (points better than an average team), `average_wins`, `seed_chances` |
+| `teams[]` | `code`, `conference`, `division`, `wins`, `losses`, `ties`, `rating` (points better than an average team), `average_wins` (a tie counts half), `seed_chances` |
 | `teams[].chances` | `playoffs`, `division`, `first_seed`, `conference`, `super_bowl`, from 0 to 1 |
 | `teams[].status` | the same five: `clinched`, `out` or `open` |
 | `games[]` | unfinished games: `id`, `week`, `kickoff`, `home`, `away`, `home_win`, `under_way` |
