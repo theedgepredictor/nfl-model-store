@@ -1,5 +1,7 @@
 # nfl-model-store
 
+**What we run today:** [the models and the KPIs each one uses](docs/models.md).
+
 Trains NFL models and saves what they predict. Its parts:
 
 | Part | What it does | Code |

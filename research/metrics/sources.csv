@@ -1,0 +1,59 @@
+id,name,kind,collected_from,credit_line,url,used_for
+nflverse-pbp,nflverse play by play,collected,NFL game feeds via nflfastR,nflverse play-by-play (NFL game feeds via nflfastR),https://github.com/nflverse/nflverse-data/releases/tag/pbp,"Team form, play choice, tempo and coach tendencies"
+nflverse-stats,nflverse player and team stats,collected,NFL game feeds via nflfastR play-by-play,nflverse player and team stats (NFL game feeds via nflfastR),https://github.com/nflverse/nflverse-data/releases/tag/stats_player,"Weekly box scores, target and carry share"
+nflverse-schedules,nflverse schedules and betting lines,collected,Lee Sharpe’s nfldata,"nflverse schedules, compiled by Lee Sharpe (nfldata)",https://github.com/nflverse/nflverse-data/releases/tag/schedules,"Rest, venue, coaches, starting QBs, spread and total"
+nflverse-people,"nflverse players, rosters, depth charts and injuries",collected,"NFL, ESPN for newer depth charts, and player IDs from NFL, PFR, PFF, ESPN, Over The Cap and Next Gen Stats","nflverse players, rosters, depth charts and injury reports",https://github.com/nflverse/nflverse-data,"Depth, injuries, practice, roster status, inactives, experience and draft slot"
+nflverse-officials,nflverse officials,collected,NFL,nflverse officials (NFL),https://github.com/nflverse/nflverse-data/releases/tag/officials,Not used: officials
+nflverse-participation,nflverse participation,collected,NFL Next Gen Stats through 2022; FTN Data from 2023,NFL NextGenStats via nflverse (through 2022); FTN Data via nflverse (from 2023),https://github.com/nflverse/nflverse-data/releases/tag/pbp_participation,"Not used: personnel, formation, routes and coverage"
+ftn,FTN Data charting,original,,FTN Data via nflverse,https://github.com/nflverse/nflverse-data/releases/tag/ftn_charting,Not used: FTN charting
+ngs,NFL Next Gen Stats,original,,NFL Next Gen Stats,https://nextgenstats.nfl.com,"Weekly passing, rushing and receiving metrics in feature store"
+pfr,"Pro Football Reference (snap counts, advanced stats, combine, draft)",original,,Pro Football Reference (Sports Reference),https://www.pro-football-reference.com,Snap share and defensive advanced stats; combine and Approximate Value loadable
+otc,OverTheCap contracts,original,,Over The Cap,https://overthecap.com,Not used: contracts
+espn,"ESPN (QBR, projections, win rates)",original,,ESPN,https://www.espn.com/nfl/,QBR loadable
+ffopportunity,ffverse expected fantasy points,original,nflverse play-by-play,ffopportunity by ffverse (built from nflverse play-by-play),https://github.com/ffverse/ffopportunity,Not used: ffopportunity expected fantasy points
+fantasypros,FantasyPros expert ranks,original,Rankings from contributing fantasy experts,FantasyPros and its contributing experts,https://www.fantasypros.com,Expert ranks loadable
+madden,Madden NFL ratings,original,,EA SPORTS Madden NFL ratings,https://www.ea.com/games/madden-nfl/ratings,Launch ratings used as player-rating priors
+open-meteo,Open-Meteo weather,collected,"National and regional weather services, including NOAA, DWD and ECMWF",Weather data by Open-Meteo.com,https://open-meteo.com,Weather at kickoff and forecasts in the matchup model
+gdelt,GDELT news tone,collected,News media monitored by the GDELT Project,GDELT Project (https://www.gdeltproject.org/),https://www.gdeltproject.org,News tone shown only
+own,Our own calculation,original,Matchup inputs and feature-store data,Our own calculation,,"Player ratings, Elo, adjusted form, role shares, playoff odds and projected team totals"
+nfldata,Lee Sharpe’s nfldata,collected,NFL schedules and game data; upstream betting-line providers unconfirmed,Lee Sharpe’s nfldata,https://github.com/nflverse/nfldata,Schedules and betting-line inputs via nflverse
+rotc,Over The Cap contracts via rotc,collected,Over The Cap,Over The Cap via nflverse/rotc,https://github.com/nflverse/rotc,Not used: contracts
+dynastyprocess,DynastyProcess fantasy football data,collected,FantasyPros expert consensus and upstream player-ID sources,DynastyProcess.com; FantasyPros for expert consensus ranks,https://github.com/dynastyprocess/data,FantasyPros expert ranks loadable
+sportsoddshistory,Sports Odds History,collected,Historical betting-market lines and futures; individual providers unconfirmed,Sports Odds History by Covers,https://www.covers.com/sportsoddshistory/,Not used
+odds-api,The Odds API,collected,Bookmaker and wagering-operator websites and authorized third-party feeds,The Odds API,https://the-odds-api.com/,Not used
+kalshi,Kalshi market data,original,,Kalshi,https://kalshi.com/,Not used
+polymarket,Polymarket market data,original,,Polymarket,https://docs.polymarket.com/,Not used
+sleeper,Sleeper fantasy API,original,"Sleeper leagues, drafts and rosters; player-feed origin unconfirmed",Sleeper,https://docs.sleeper.com/,Not used
+nws,National Weather Service,original,,NOAA National Weather Service,https://www.weather.gov/,Not used
+meteostat,Meteostat,collected,Meteorological services and other weather-data providers,Source: Meteostat and its data providers,https://meteostat.net/,Not used
+osm,OpenStreetMap,original,OpenStreetMap contributors and credited imports,© OpenStreetMap contributors,https://www.openstreetmap.org/,Not used
+cfbd,CollegeFootballData,collected,College-football records collated by CollegeFootballData; upstream rights remain separate,Data provided by CollegeFootballData.com.,https://collegefootballdata.com/,Not used
+wikidata,Wikidata,collected,Wikidata contributors and cited reference sources,Wikidata contributors,https://www.wikidata.org/,Not used
+samhoppen,samhoppen/NFL_public,collected,NFL and fantasy datasets in the repository; file-level origins unconfirmed,Sam Hoppen (NFL_public),https://github.com/samhoppen/NFL_public,Not used
+zcalvert29,zcalvert29/NFL-Tendencies,original,nflfastR play-by-play and nflverse participation from NFL Next Gen Stats and FTN Data,Copyright (c) 2026 Zack Calvert,https://github.com/zcalvert29/NFL-Tendencies,Not used
+nfelo,nfelo NFL ratings and projections,original,"nflfastR and nflverse, FiveThirtyEight Elo framework, and nfelo models and datasets",nfelo,https://www.nfeloapp.com/,"Quarterback Elo file, loadable in the data loader"
+fivethirtyeight,FiveThirtyEight NFL Elo archive,original,NFL game results and betting lines used for FiveThirtyEight’s Elo archive,FiveThirtyEight NFL Elo,https://github.com/fivethirtyeight/data/tree/master/nfl-elo,Method reference for our Elo
+big-data-bowl,NFL Big Data Bowl,original,"NFL Next Gen Stats tracking, distributed via the NFL and Kaggle",NFL Big Data Bowl (NFL Next Gen Stats),https://operations.nfl.com/platforms-initiatives/innovation/big-data-bowl,Not used
+pff,PFF grades and charting,original,,PFF,https://www.pff.com/,Not used
+sumersports,SumerSports analytics,original,,SūmerSports,https://sumersports.com/,Not used
+ftn-paid,FTN Fantasy paid site,original,,FTN Fantasy,https://ftnfantasy.com/,Not used
+wikipedia,Wikipedia NFL coordinator lists,collected,Wikipedia contributors and cited reporting,Wikipedia contributors,https://en.wikipedia.org/wiki/List_of_current_NFL_offensive_coordinators,Time-stamped coordinator title lists
+nfl4th,nfl4th fourth-down estimates,original,nflfastR NFL play-by-play and decision model,nflverse nfl4th,https://github.com/nflverse/nfl4th,Fourth-down action win probabilities
+nfl-team-announcements,NFL and team announcements,original,NFL clubs and league public announcements,NFL and individual club communications,https://www.nfl.com/news/,"Timestamped rest, ownership and participation announcements"
+football-perspective,Football Perspective draft value chart,original,NFL draft selections and Approximate Value,"Chase Stuart, Football Perspective",https://www.footballperspective.com/draft-value-chart/,Draft value points
+nflpa-report-cards,NFLPA Team Report Cards,original,Annual survey of NFL players,NFL Players Association,https://nflpa.com/nfl-player-team-report-cards-2023,Team facility and organization grades
+nfl-rules,NFL Official Playing Rules,original,,National Football League,https://media.nfl.com/content/dam/communications/Official%20Playing%20Rules/2026%20Official%20Playing%20Rules.pdf,Kickoff and onside rule eras
+reception-perception,Reception Perception receiver route charting,original,Sampled receiver game film,Reception Perception,https://receptionperception.com/,Man and zone route success
+endzoneapi,EndzoneAPI historical sportsbook player props,collected,Sportsbook prices and lines aggregated by EndzoneAPI,EndzoneAPI by SportsDataHQ,https://endzoneapi.com/,Closing and opening prop quotes
+oddsjam,OddsJam sportsbook feed,collected,Bookmaker prices aggregated by OddsJam,OddsJam,https://oddsjam.com/,Matched multi-book prop odds
+fantasy-football-analytics,Fantasy Football Analytics historical projections,collected,Public and licensed analyst projections including ESPN and CBS,Fantasy Football Analytics and contributing projection providers,https://fantasyfootballanalytics.net/,Historical multi-source projections
+action-network,Action Network public betting splits,collected,Sportsbook ticket counts and handle; contributing universe varies,Action Network,https://www.actionnetwork.com/nfl/public-betting,Sportsbook share of bets and money
+vsin,VSiN betting splits,collected,Sportsbook ticket counts and handle,VSiN,https://vsin.com/betting-splits/,Sportsbook share of bets and money
+yahoo-fantasy,Yahoo Fantasy Sports,original,Yahoo Fantasy Sports,Yahoo Fantasy Sports,https://developer.yahoo.com/fantasysports/guide/,Player projection benchmark where a supported feed is available
+nfl-gamebooks,NFL official game books,original,NFL official game reports,National Football League,https://www.nfl.com/schedules/,"Inactives, crews and drive summaries"
+reddit,Reddit posts,collected,Reddit users and cited sources,Reddit and individual contributors,https://www.reddit.com/,Public discussion signals
+news-publishers,Original news and beat reporting,original,Individual news publishers,Credit the specific publisher per item,,Published player and team news
+sharp-football,Sharp Football Analysis tables,original,Sharp Football Analysis,Sharp Football Analysis,https://www.sharpfootballanalysis.com/,Situational football analytics
+rbsdm,RBSDM NFL stats,collected,nflfastR play-by-play,RBSDM Stats and nflfastR,https://rbsdm.com/stats/,Play-by-play efficiency and derived summaries
+nfl-international,NFL Football Operations international games,original,NFL,NFL Football Operations international games,https://operations.nfl.com/platforms-initiatives/international-growth/nfl-international-games,International venue countries and game history
+greerrenfl,greerreNFL model repos other than nfelo,collected,"nflfastR, Lee Sharpe nfldata, 538 QB Elo and sportsbook win totals",greerreNFL,https://github.com/greerreNFL,Not used
