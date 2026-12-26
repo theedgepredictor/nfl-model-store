@@ -130,11 +130,22 @@ def test_score_uses_only_unstarted_games_with_stats():
     game = lambda i, started=False: dict(id=i, started=started, spread_home=-3.0, home=side(24, "h"), away=side(20, "a"))
     week = dict(season=2026, week=1, games=[game("won"), game("began", True), game("no_stats")])
     games = pd.DataFrame(dict(game_id=["won", "began", "no_stats"], home_score=[30.0] * 3, away_score=[20.0] * 3))
-    row = dict(season=2026, week=1, player_id="h", game_id="won", def_tackles_solo=0, def_tackles_with_assist=0, def_tackle_assists=0, **{s: 7.0 for s in SHOW["QB"]})
+    row = dict(season=2026, week=1, player_id="h", game_id="won", team="H", targets=0, def_tackles_solo=0, def_tackles_with_assist=0, def_tackle_assists=0, **{s: 7.0 for s in SHOW["QB"]})
     g, p = score([week], games, pd.DataFrame([row]))
     assert g.games.tolist() == [1, 1] and g.loc["ours", "margin_miss"] == 6 and g.loc["line", "margin_miss"] == 13
     assert g.winner_right.to_dict() == {"line": 0.0, "ours": 1.0}
     assert np.isclose(p.rmse.iloc[0], ((3 ** 2 + 10 ** 2) / 2) ** .5)  # the player without a row sat out and counts as zero
+
+
+def test_score_reads_older_files_and_works_out_shares():
+    from matchup.score import score
+    who = lambda i, **k: dict(id=i, pos="WR", targets=5.0, receptions=3.0, receiving_yards=40.0, receiving_tds=.2, **k)
+    side = lambda q: dict(own_points=20, players=dict(WR=[q]))
+    week = dict(season=2026, week=1, games=[dict(id="g", started=False, spread_home=1.0, home=side(who("old")), away=side(who("new", tgt_share=.2)))])
+    row = lambda i, t, n: dict(season=2026, week=1, player_id=i, game_id="g", team=t, targets=n, carries=0, def_tackles_solo=0, def_tackles_with_assist=0, def_tackle_assists=0,
+                               receptions=3, receiving_yards=40, receiving_tds=0)
+    _, p = score([week], pd.DataFrame(dict(game_id=["g"], home_score=[1.0], away_score=[0.0])), pd.DataFrame([row("old", "H", 5), row("new", "A", 3), row("x", "A", 7)]))
+    assert p.players["WR", "targets"] == 2 and p.players["WR", "tgt_share"] == 1 and np.isclose(p.rmse["WR", "tgt_share"], .1)
 
 
 def test_espn_rows_that_contradict_their_own_total_are_dropped():

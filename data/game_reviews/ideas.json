@@ -1,0 +1,1612 @@
+[
+  {
+    "id": "script_edge",
+    "name": "Opening plays",
+    "group": "Game script",
+    "why": "A well prepared team may do better on the first 15 plays than on the rest.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.028497623915180167,
+        "z": -0.29635448366010786
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.07861541363165374,
+        "z": -0.9847963237777628
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.017737268326537388,
+        "z": -0.10568160605837426
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.13515272267471964,
+        "z": -1.6323731346045764
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.7071794399284819,
+        "z": -2.7953613548140708
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.043279315625767936,
+        "z": 0.32659212755663014
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:17+00:00"
+  },
+  {
+    "id": "lead_keep",
+    "name": "Holding a lead",
+    "group": "Game script",
+    "why": "Some teams may give up less ground when protecting a lead of eight points or more.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.04367274155037758,
+        "z": -1.0156180531961372
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.0015244080105581766,
+        "z": 0.0296125873759159
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.061584931386349,
+        "z": -1.1182932096377134
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.039866796565666864,
+        "z": 0.5186583403406729
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.5823160988309894,
+        "z": -3.5763384850992486
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.1096217782186948,
+        "z": -0.7136425497413729
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:17+00:00"
+  },
+  {
+    "id": "trail_fight",
+    "name": "Playing from behind",
+    "group": "Game script",
+    "why": "Some teams may find better ways to score when down by eight or more.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.09999975751084274,
+        "z": -0.9067298071363474
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.1899751931037784,
+        "z": -2.565122752531379
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.030494669842359774,
+        "z": 0.2014139397347236
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.10209539039283896,
+        "z": -0.882762965916473
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.0032302271186155176,
+        "z": -0.026059370416430996
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.3219112400715069,
+        "z": -1.848698952471083
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:18+00:00"
+  },
+  {
+    "id": "second_half",
+    "name": "Second half adjustments",
+    "group": "Game script",
+    "why": "Good adjustments may beat what the halftime score and pregame forecast suggest.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.004883349835964063,
+        "z": 0.037104498472996524
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.04340283296601244,
+        "z": -0.6292411750815567
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.059215785385494935,
+        "z": 0.34363461347216745
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.06639448816061358,
+        "z": -0.6600032238401573
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.14033076456622703,
+        "z": -0.2604717224376147
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.6540811776592398,
+        "z": -1.7298131010641884
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:21+00:00"
+  },
+  {
+    "id": "settled_free_form",
+    "name": "Plays while the game is open",
+    "group": "Game script",
+    "why": "Plays with both teams still in contention may tell us more about their strength.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.15246973946969328,
+        "z": 1.927793187737905
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.05987216408304128,
+        "z": -1.1064963916055885
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.24324748008142083,
+        "z": 1.90686117294255
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.06791245561852056,
+        "z": -0.6598359160725669
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 3.951340446146574,
+        "z": 5.737500665574842
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.14995618570352617,
+        "z": -0.28578355651585585
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:22+00:00"
+  },
+  {
+    "id": "coach_vs_model",
+    "name": "Coach against the forecast",
+    "group": "Coaching staff",
+    "why": "The model may consistently miss part of what a head coach adds.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.027326579754466424,
+        "z": -0.2152727526069872
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.05834429429515581,
+        "z": 0.8469326728942143
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.03305892618574039,
+        "z": 0.13795638982488306
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.12519181610320387,
+        "z": 0.8674192663623648
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.864728669069836,
+        "z": 1.000775641777328
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 1.2912811902279016,
+        "z": 1.735638147947972
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:23+00:00"
+  },
+  {
+    "id": "coach_qb_time",
+    "name": "Coach and quarterback experience",
+    "group": "Coaching staff",
+    "why": "A quarterback familiar with the coach may run the offense more smoothly.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.11792203063449697,
+        "z": 1.1726971529292671
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.053566972403490634,
+        "z": -0.6028981924275945
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.0504255122779738,
+        "z": 0.3758384702999446
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.031309920472130985,
+        "z": 0.24855095471592936
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.11435594586320064,
+        "z": 0.24267419469749227
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 1.1200959693322394,
+        "z": 2.6303547983379416
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:24+00:00"
+  },
+  {
+    "id": "coach_time",
+    "name": "Time in charge",
+    "group": "Coaching staff",
+    "why": "A team may improve as it learns its coach's system.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.06703584893442067,
+        "z": 1.5437847390296324
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.04709747674233596,
+        "z": -1.1962676870544604
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.15719211188188476,
+        "z": 2.032599422178784
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.06246502224215441,
+        "z": -0.7684325307754981
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.3551208791122787,
+        "z": 2.513316267739837
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.41898884731894115,
+        "z": -2.3606175059302235
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:26+00:00"
+  },
+  {
+    "id": "careless",
+    "name": "Procedural penalties",
+    "group": "Coaching staff",
+    "why": "Repeated mistakes before the snap may cost a team drives.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.006919966013732559,
+        "z": -0.11742939668309639
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.13206766717624582,
+        "z": 1.3866867935112424
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.05908404080051238,
+        "z": -0.6965189972266902
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.027138534285388947,
+        "z": 0.29270341139674594
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.045749219628440925,
+        "z": -0.2225340179199637
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.1688427042930657,
+        "z": -0.6471583158427511
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:29+00:00"
+  },
+  {
+    "id": "fumble_care",
+    "name": "Fumbles and forced fumbles",
+    "group": "Coaching staff",
+    "why": "Losing control of the ball may repeat more often than losing possession.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.05286457868601135,
+        "z": -0.8231110689550962
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.05398785963427922,
+        "z": 0.7234169143446124
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.07563988401609147,
+        "z": -1.0901503376729076
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.005007805276627178,
+        "z": 0.08423103938861987
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.17300271303987627,
+        "z": 0.47190084816601785
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.8635936587668487,
+        "z": -2.9639449903686406
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:30+00:00"
+  },
+  {
+    "id": "snaps_back",
+    "name": "Returning players",
+    "group": "Organization",
+    "why": "Players who shared the field last season may work better together early on.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.07217702141234551,
+        "z": 1.4331406349305427
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.11249866159563505,
+        "z": 1.9588924524332636
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.11548457283152067,
+        "z": 1.8920726073394445
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.05823179771554049,
+        "z": 0.7899088680069816
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.824698312139439,
+        "z": 5.475097364713864
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.8612603363441816,
+        "z": 4.143295523233611
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:31+00:00"
+  },
+  {
+    "id": "line_together",
+    "name": "Offensive line continuity",
+    "group": "Organization",
+    "why": "Linemen who have played together lately may miss fewer blocks.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.008251083225615075,
+        "z": 0.17737537427110994
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 9.563424150056523e-06,
+        "z": 0.00022999014035501115
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.046643993511997606,
+        "z": 0.5899824306314556
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.01627206575468862,
+        "z": 0.20022223235448144
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.361311414136998,
+        "z": 2.5055712789683082
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.03400588422143417,
+        "z": 0.16190294184869528
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:41+00:00"
+  },
+  {
+    "id": "churn",
+    "name": "New arrivals",
+    "group": "Organization",
+    "why": "New players may need time to learn their roles.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -4.375495728176943e-05,
+        "z": -0.000635814451630484
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.041192748794440404,
+        "z": -0.68127801118594
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.08166156992645704,
+        "z": 1.0346476718850481
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.030453860124722665,
+        "z": 0.4191207894948105
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.417636664052187,
+        "z": 1.730395585582615
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.10438316558815287,
+        "z": 0.5505554010537625
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:43+00:00"
+  },
+  {
+    "id": "injury_record",
+    "name": "Time lost to injury",
+    "group": "Organization",
+    "why": "Teams that often lose regulars to injury may have to rely on backups again.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.03335747397521943,
+        "z": 0.7457140275050664
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.07808347770191086,
+        "z": -1.875208688195091
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.10683475801733137,
+        "z": 1.433116598773045
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.13009580365115328,
+        "z": -1.5919127858129414
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.020286610265287414,
+        "z": 0.1317399161867931
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.37749992770029794,
+        "z": 1.938615101328753
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:45+00:00"
+  },
+  {
+    "id": "franchise_vs_model",
+    "name": "Team against the forecast",
+    "group": "Organization",
+    "why": "A team may have strengths that the model misses across seasons.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.00199524598491489,
+        "z": -0.014989241035630754
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.006610959938165868,
+        "z": -0.10414593451906887
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.04570065157619311,
+        "z": 0.38091983492681586
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.146897770283464,
+        "z": -2.107950379449655
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.322773283713171,
+        "z": 0.8820963007565311
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.355915768861055,
+        "z": 1.1037167129411583
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:46+00:00"
+  },
+  {
+    "id": "turnover_luck",
+    "name": "Points from turnovers",
+    "group": "Luck that should fade",
+    "why": "A few costly turnovers can distort how strong a team looks.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.14861060488032327,
+        "z": -2.4514664305152434
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.010472338685950287,
+        "z": 0.20917309143813187
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.2246500961518961,
+        "z": -2.239077445006824
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.007882657728781245,
+        "z": 0.11631248314879723
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.8880082207261925,
+        "z": -1.9764284818023117
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -1.3940769477545165,
+        "z": -4.65194513583866
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:48+00:00"
+  },
+  {
+    "id": "late_down_luck",
+    "name": "Third and fourth downs",
+    "group": "Luck that should fade",
+    "why": "Unusual success on late downs may fade toward early down performance.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.007955192628437914,
+        "z": 0.0920754945464152
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.15749822813098022,
+        "z": -3.4694384280269372
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.05893905993359414,
+        "z": -0.6329534227344414
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.08840088755618361,
+        "z": -1.697714586406584
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 1.1691145619431649,
+        "z": 2.6602099362905856
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.4489914134671431,
+        "z": -1.2712452239342107
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:53+00:00"
+  },
+  {
+    "id": "kick_strength",
+    "name": "Kicks and returns",
+    "group": "Luck that should fade",
+    "why": "Big returns and missed kicks may have tipped recent scores.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.001998182245703069,
+        "z": -0.01857569732869924
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.11137271191844905,
+        "z": 1.3816645111811743
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.08497933458726362,
+        "z": 0.4571349863236039
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.23758629244024393,
+        "z": 1.4966427700852247
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -1.060593157370334,
+        "z": -2.933903851885646
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.03987256546528572,
+        "z": 0.3290359458207103
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:54+00:00"
+  },
+  {
+    "id": "recent_vs_model",
+    "name": "Last four games against the forecast",
+    "group": "Luck that should fade",
+    "why": "A short run of surprising results may flatter a team or sell it short.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.10382450236788916,
+        "z": -1.0413473976088978
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.026407893897361926,
+        "z": 0.5800233153484335
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.06523169591540255,
+        "z": -1.2706216227793365
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.012644800118397309,
+        "z": -0.43147333900844526
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.40819464925957616,
+        "z": 0.6731709153301784
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -1.7448520177838276,
+        "z": -4.35809782584985
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:56+00:00"
+  },
+  {
+    "id": "referee_flags",
+    "name": "Referee penalty rate",
+    "group": "Luck that should fade",
+    "why": "Officials who call more penalties may change how much both teams score.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.044113404137953734,
+        "z": 1.7215276480220731
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.03961290935569852,
+        "z": -1.6069403042730517
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -8.122328953379705e-05,
+        "z": -0.5417236358236734
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.0003911827978973371,
+        "z": -2.9053723898928308
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.00983510004556654,
+        "z": -1.758726205258947
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.0016358256909615118,
+        "z": 0.44738898621331524
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:57+00:00"
+  },
+  {
+    "id": "noise_1",
+    "name": "Random draw 1",
+    "group": "Noise",
+    "why": "Random numbers show how much luck can help.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.06254051038500166,
+        "z": -0.5298043072575882
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.10153512545077063,
+        "z": -1.8168576370118354
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.15391290325392235,
+        "z": -0.6716030237039097
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.1823783068643325,
+        "z": -2.121456275740027
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.012108612357268346,
+        "z": -0.18373725879290023
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.11239708099867463,
+        "z": -1.6418642991939914
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:58+00:00"
+  },
+  {
+    "id": "noise_2",
+    "name": "Random draw 2",
+    "group": "Noise",
+    "why": "Random numbers show how much luck can help.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.020990557547245933,
+        "z": 0.2784075785854741
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.01826705453951119,
+        "z": -0.24317504504692478
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.05044827072495115,
+        "z": 0.3753973103879022
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.09532069898892019,
+        "z": -0.7781964075122738
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.039439290311945756,
+        "z": -0.8796679553642246
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.05945280802544726,
+        "z": 1.0250834682333876
+      }
+    ],
+    "tested_at": "2026-12-26T02:29:00+00:00"
+  },
+  {
+    "id": "noise_3",
+    "name": "Random draw 3",
+    "group": "Noise",
+    "why": "Random numbers show how much luck can help.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.06149133128067813,
+        "z": -0.8556306835217795
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.05092766949783681,
+        "z": -1.506903387504856
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.07743207335283354,
+        "z": -0.8527912289599986
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.04211038891712839,
+        "z": -0.8970948949379204
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.5007726391099635,
+        "z": -1.5786787259744988
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.038865341309624254,
+        "z": -0.28010234464676365
+      }
+    ],
+    "tested_at": "2026-12-26T02:29:01+00:00"
+  },
+  {
+    "id": "pick_luck",
+    "name": "Interceptions on defended passes",
+    "group": "Luck that should fade",
+    "why": "An unusual share of defended passes may have turned into interceptions.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.18397808812756464,
+        "z": -2.2034113085340024
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.02099238682813419,
+        "z": 0.2984157294708773
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.3673704310210343,
+        "z": -2.9562461665014106
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.06160349115387414,
+        "z": 0.4986910213582175
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.45173475365734794,
+        "z": -2.1340695720653
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.21084833438983408,
+        "z": -0.6546959108550509
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:49+00:00"
+  },
+  {
+    "id": "recovery_luck",
+    "name": "Fumble recoveries",
+    "group": "Luck that should fade",
+    "why": "A team that fell on most of the loose balls may be less lucky next time.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.011507136149819488,
+        "z": 0.15949875890335258
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.023398675956109664,
+        "z": -0.384875279219764
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.00934236927115921,
+        "z": -0.07903819781312771
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.004197178648565741,
+        "z": 0.11569345740655415
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.13653167233110514,
+        "z": -1.7623266671317823
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.026616269767291714,
+        "z": 0.5245711550733038
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:50+00:00"
+  },
+  {
+    "id": "short_field",
+    "name": "Points from short fields",
+    "group": "Luck that should fade",
+    "why": "Turnovers and long returns can give an offense easy chances to score.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.016104022210299836,
+        "z": -0.12497397467751296
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.09272277097422871,
+        "z": -1.1064074958468775
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.08933429517060361,
+        "z": 0.36425488279890506
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.09344071116087857,
+        "z": -0.552830032305889
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.3432217005005102,
+        "z": -1.039775195525776
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.46517712365992114,
+        "z": -2.391732701585864
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:52+00:00"
+  },
+  {
+    "id": "first_back",
+    "name": "Regulars back after an absence",
+    "group": "Organization",
+    "why": "Regulars may need a game to get up to speed after missing two or more games.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.24051456723885178,
+        "z": -2.1420533334211407
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.045688434547082095,
+        "z": 0.7667059942641106
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.3004918452216136,
+        "z": -1.9833459632465567
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.07943670381370649,
+        "z": 0.9556120791783608
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.12520663452614328,
+        "z": -1.7589188317904965
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.09754375210609872,
+        "z": 0.8183847305709113
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:34+00:00"
+  },
+  {
+    "id": "qb_first_back",
+    "name": "Quarterback back after an absence",
+    "group": "Organization",
+    "why": "A quarterback who missed several games may be out of sync with his receivers.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.04144511761435813,
+        "z": -0.7252544790281478
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.08753115894133855,
+        "z": 1.3708641310030114
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.042849593723661115,
+        "z": -1.3296857373095012
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.03765700080160694,
+        "z": -0.383169175078962
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.019146249909096538,
+        "z": 0.05191540057974536
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.03961207220361493,
+        "z": -0.16408709515579722
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:35+00:00"
+  },
+  {
+    "id": "pace_when_ahead",
+    "name": "Pace with a lead",
+    "group": "Game script",
+    "why": "Teams that slow down when up by eight or more may leave fewer plays for both sides.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.11855461878958362,
+        "z": -2.142875949174851
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.014420877042710147,
+        "z": 0.27181794749654
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.12879049954160562,
+        "z": -1.9794888594315752
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.07480801831424669,
+        "z": -1.3423620815584894
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.18147545241190066,
+        "z": -2.467049889924006
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.04032736794614433,
+        "z": -1.0417959660978944
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:19+00:00"
+  },
+  {
+    "id": "comfort",
+    "name": "Share of plays with a lead",
+    "group": "Game script",
+    "why": "Playing with a lead can make the running game and defense look stronger.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.07726140797992526,
+        "z": 1.0138985511727605
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.011834898847468899,
+        "z": -0.18224836387385035
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.15104190464580372,
+        "z": 0.9845457392742399
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.002006942245579381,
+        "z": 0.016582264306620874
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 1.1838708065696233,
+        "z": 2.1483139302392122
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.3804230682829844,
+        "z": -0.8225378363661976
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:20+00:00"
+  },
+  {
+    "id": "fourth_quarter",
+    "name": "Close fourth quarters",
+    "group": "Coaching staff",
+    "why": "Some teams may play better late in a close game than they did earlier.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.018159730048408384,
+        "z": 0.18542089384242252
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.10937539605236546,
+        "z": -1.3879705771002406
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.14270516043120451,
+        "z": -1.2596476990788685
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.06362578712279844,
+        "z": -0.9937392512739144
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.304235399402808,
+        "z": -0.5752378270555389
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.1056976727467778,
+        "z": -0.23191865802650086
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:28+00:00"
+  },
+  {
+    "id": "coach_first_year_weeks",
+    "name": "Early weeks under a new coach",
+    "group": "Coaching staff",
+    "why": "The cost of learning a new system may fade every week.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.14950542296646224,
+        "z": 2.547157498908849
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.08983821898572368,
+        "z": -1.2970692719924004
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.2903207085080053,
+        "z": 2.950604117249642
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.04957978762964701,
+        "z": -0.34956024809595043
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.168339531270555,
+        "z": 1.9773945832262345
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.13725006342566684,
+        "z": 0.7898978196729198
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:27+00:00"
+  },
+  {
+    "id": "form_kept",
+    "name": "Last season's level, by who came back",
+    "group": "Organization",
+    "why": "Last season's form should count for less when the players who built it have left.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.10792903501729796,
+        "z": -0.5668489610789889
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.11439331531037096,
+        "z": -3.3555537277740504
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.10964537857483743,
+        "z": -0.8252718640466031
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.1372482256250018,
+        "z": -2.1222562934729767
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": -0.966359309486774,
+        "z": -3.6392660372113546
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": -0.05043652411708529,
+        "z": -0.642456795044096
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:37+00:00"
+  },
+  {
+    "id": "form_new_coach",
+    "name": "Last season's level under a new coach",
+    "group": "Organization",
+    "why": "Last season's form should count for less when the staff that built it has left.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": -0.278555487626478,
+        "z": -2.5096435585587074
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": -0.09776228889337776,
+        "z": -1.5435597806820782
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": -0.2855743952655249,
+        "z": -1.5266723353280611
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": -0.21354464788130517,
+        "z": -2.0296818086508157
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 0.7215704517390282,
+        "z": 1.7026721618780472
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 0.11827107726337419,
+        "z": 0.3280431655999723
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:38+00:00"
+  },
+  {
+    "id": "back_and_coach",
+    "name": "Returning players and coach together",
+    "group": "Organization",
+    "why": "The betting line already reflects both of these and our number does not.",
+    "status": "failed",
+    "results": [
+      {
+        "target": "points",
+        "period": "2019-2021",
+        "gain_pct": 0.036068516775074486,
+        "z": 0.2638595235386551
+      },
+      {
+        "target": "points",
+        "period": "2022-2026",
+        "gain_pct": 0.16838165253891152,
+        "z": 1.8735660001212675
+      },
+      {
+        "target": "margin",
+        "period": "2019-2021",
+        "gain_pct": 0.13797083293271398,
+        "z": 0.5629424764781107
+      },
+      {
+        "target": "margin",
+        "period": "2022-2026",
+        "gain_pct": 0.17716740452674118,
+        "z": 1.093295185095423
+      },
+      {
+        "target": "line",
+        "period": "2019-2021",
+        "gain_pct": 1.5872329579767763,
+        "z": 1.8076203567107514
+      },
+      {
+        "target": "line",
+        "period": "2022-2026",
+        "gain_pct": 2.084909348954334,
+        "z": 2.696021509028551
+      }
+    ],
+    "tested_at": "2026-12-26T02:28:40+00:00"
+  }
+]

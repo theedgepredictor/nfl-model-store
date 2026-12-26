@@ -36,7 +36,8 @@ PFF_GROUP = {"QB": "QB", "HB": "RB", "FB": "RB", "WR": "WR", "TE": "TE", "T": "O
 
 PBP_COLS = ["game_id", "season", "week", "posteam", "defteam", "play_type", "qb_dropback", "rush_attempt", "epa", "success",
             "pass_oe", "xpass", "wp", "down", "ydstogo", "yardline_100", "game_seconds_remaining", "score_differential",
-            "yards_gained", "sack", "qb_kneel", "qb_spike", "drive", "fixed_drive", "penalty", "touchdown", "qb_scramble"]
+            "yards_gained", "sack", "qb_kneel", "qb_spike", "drive", "fixed_drive", "penalty", "touchdown", "qb_scramble",
+            "third_down_converted", "third_down_failed", "drive_inside20", "fixed_drive_result"]
 
 
 # ---------------------------------------------------------------- download
@@ -119,7 +120,7 @@ def team_games(g):
 
 def pbp_team(seasons):
     """Per team and game: efficiency, tempo and the coach's choices (pass lean, fourth downs)."""
-    f = DATA / "pbp_team.parquet"
+    f = DATA / "pbp_team_v2.parquet"  # a new name whenever the columns change, so an old copy is never read
     newest = max((DATA / f"play_by_play_{y}.parquet").stat().st_mtime for y in seasons)
     if f.exists() and f.stat().st_mtime > newest:
         old = pd.read_parquet(f)
@@ -155,6 +156,13 @@ def _pbp_season(y):
     out["go_n"] = f4.groupby(k).size()
     out["go_y"] = f4[f4.play_type.isin(["pass", "run"])].groupby(k).size()
     out[["go_n", "go_y"]] = out[["go_n", "go_y"]].fillna(0)
+    out["pass_rate"] = (out.dropbacks / out.plays).fillna(0)
+    third = p[(p.third_down_converted == 1) | (p.third_down_failed == 1)]
+    out["third_down_rate"] = third.groupby(k).third_down_converted.mean()
+    # a red zone trip is a drive with a snap inside the 20; it scores when the offense ends it with a touchdown
+    trip = p[p.drive_inside20 == 1].groupby(k + ["fixed_drive"]).fixed_drive_result.first().eq("Touchdown").groupby(level=k)
+    out["red_zone_trips"], out["red_zone_tds"] = trip.size(), trip.sum()
+    out[["red_zone_trips", "red_zone_tds"]] = out[["red_zone_trips", "red_zone_tds"]].fillna(0)
     return out.reset_index().rename(columns={"posteam": "team"})
 
 

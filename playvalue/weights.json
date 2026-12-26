@@ -1,0 +1,66 @@
+{
+ "all": {
+  "play": {
+   "pass_success": 160.414,
+   "pass_big": 80.469,
+   "pass_loss": -207.03,
+   "pass_interception": -748.973,
+   "pass_fumble": -387.228,
+   "pass_fumble_lost": -131.581,
+   "pass_red_success": -39.472,
+   "pass_red_big": -3.839,
+   "pass_touchdown": 443.683,
+   "run_success": 185.151,
+   "run_big": 81.453,
+   "run_loss": -109.833,
+   "run_interception": 0.0,
+   "run_fumble": -190.247,
+   "run_fumble_lost": -342.722,
+   "run_red_success": 134.349,
+   "run_red_big": -36.201,
+   "run_touchdown": 361.055
+  },
+  "kick": {
+   "k_field_goal": 3.154,
+   "k_extra_point": 2.605,
+   "k_kickoff": 2.97,
+   "k_punt": 2.623,
+   "r_field_goal": 0.183,
+   "r_extra_point": 1.319,
+   "r_kickoff": -2.755,
+   "r_punt": -2.128
+  }
+ },
+ "early": {
+  "play": {
+   "pass_success": 171.137,
+   "pass_big": 82.923,
+   "pass_loss": -196.235,
+   "pass_interception": -767.052,
+   "pass_fumble": -448.842,
+   "pass_fumble_lost": -40.328,
+   "pass_red_success": 41.874,
+   "pass_red_big": -26.107,
+   "pass_touchdown": 362.264,
+   "run_success": 189.458,
+   "run_big": 62.47,
+   "run_loss": -127.822,
+   "run_interception": 0.0,
+   "run_fumble": -321.4,
+   "run_fumble_lost": -116.626,
+   "run_red_success": 75.701,
+   "run_red_big": -90.238,
+   "run_touchdown": 538.886
+  },
+  "kick": {
+   "k_field_goal": 3.507,
+   "k_extra_point": 3.699,
+   "k_kickoff": 2.955,
+   "k_punt": 2.502,
+   "r_field_goal": 0.021,
+   "r_extra_point": 1.781,
+   "r_kickoff": -2.755,
+   "r_punt": -2.368
+  }
+ }
+}
