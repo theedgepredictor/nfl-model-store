@@ -59,7 +59,7 @@ def ridge(d, stat, first, last, start=2015):
     x, out = d[cols(stat)].astype(float), pd.Series(np.nan, d.index)
     for y in range(first, last + 1):
         tr, te = d.season.between(max(start, y - 11), y - 1) & d.snap.notna(), d.season == y
-        z = x.fillna(x[tr].mean())
+        z = x.fillna(x[tr].mean()).fillna(0)  # an input with no history yet says nothing
         m = make_pipeline(StandardScaler(), Ridge(alpha=1000)).fit(z[tr], d.loc[tr, stat].fillna(0), ridge__sample_weight=.5 ** ((y - d.season[tr]) / 6))
         out[te] = m.predict(z[te]).clip(0)
     return out
