@@ -1,0 +1,190 @@
+{
+ "seasons": [
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "score": "Brier score for making the playoffs, lower is better",
+ "caution": "Title chances have one winner a year, so they are reported without claiming proof. The winner model's settings were chosen looking at some of these seasons.",
+ "weeks": [
+  {
+   "week": 8,
+   "brier": 0.1382,
+   "brier_elo": 0.1391,
+   "brier_equal": 0.2432,
+   "beats_elo": true,
+   "beats_equal": true,
+   "champions": [
+    {
+     "season": 2018,
+     "champion": "NE",
+     "chance": 0.1237,
+     "favorite": "LA"
+    },
+    {
+     "season": 2019,
+     "champion": "KC",
+     "chance": 0.0703,
+     "favorite": "NE"
+    },
+    {
+     "season": 2020,
+     "champion": "TB",
+     "chance": 0.0545,
+     "favorite": "KC"
+    },
+    {
+     "season": 2021,
+     "champion": "LA",
+     "chance": 0.0777,
+     "favorite": "BUF"
+    },
+    {
+     "season": 2022,
+     "champion": "KC",
+     "chance": 0.148,
+     "favorite": "BUF"
+    },
+    {
+     "season": 2023,
+     "champion": "KC",
+     "chance": 0.16,
+     "favorite": "KC"
+    },
+    {
+     "season": 2024,
+     "champion": "PHI",
+     "chance": 0.0315,
+     "favorite": "KC"
+    },
+    {
+     "season": 2025,
+     "champion": "SEA",
+     "chance": 0.0333,
+     "favorite": "DET"
+    }
+   ]
+  },
+  {
+   "week": 12,
+   "brier": 0.1184,
+   "brier_elo": 0.1201,
+   "brier_equal": 0.2432,
+   "beats_elo": true,
+   "beats_equal": true,
+   "champions": [
+    {
+     "season": 2018,
+     "champion": "NE",
+     "chance": 0.0945,
+     "favorite": "NO"
+    },
+    {
+     "season": 2019,
+     "champion": "KC",
+     "chance": 0.0625,
+     "favorite": "NE"
+    },
+    {
+     "season": 2020,
+     "champion": "TB",
+     "chance": 0.0437,
+     "favorite": "KC"
+    },
+    {
+     "season": 2021,
+     "champion": "LA",
+     "chance": 0.0643,
+     "favorite": "TB"
+    },
+    {
+     "season": 2022,
+     "champion": "KC",
+     "chance": 0.2175,
+     "favorite": "KC"
+    },
+    {
+     "season": 2023,
+     "champion": "KC",
+     "chance": 0.13,
+     "favorite": "PHI"
+    },
+    {
+     "season": 2024,
+     "champion": "PHI",
+     "chance": 0.09,
+     "favorite": "KC"
+    },
+    {
+     "season": 2025,
+     "champion": "SEA",
+     "chance": 0.054,
+     "favorite": "PHI"
+    }
+   ]
+  },
+  {
+   "week": 16,
+   "brier": 0.0653,
+   "brier_elo": 0.0666,
+   "brier_equal": 0.2432,
+   "beats_elo": true,
+   "beats_equal": true,
+   "champions": [
+    {
+     "season": 2018,
+     "champion": "NE",
+     "chance": 0.0988,
+     "favorite": "NO"
+    },
+    {
+     "season": 2019,
+     "champion": "KC",
+     "chance": 0.1082,
+     "favorite": "BAL"
+    },
+    {
+     "season": 2020,
+     "champion": "TB",
+     "chance": 0.046,
+     "favorite": "KC"
+    },
+    {
+     "season": 2021,
+     "champion": "LA",
+     "chance": 0.0658,
+     "favorite": "KC"
+    },
+    {
+     "season": 2022,
+     "champion": "KC",
+     "chance": 0.2415,
+     "favorite": "KC"
+    },
+    {
+     "season": 2023,
+     "champion": "KC",
+     "chance": 0.0915,
+     "favorite": "SF"
+    },
+    {
+     "season": 2024,
+     "champion": "PHI",
+     "chance": 0.1235,
+     "favorite": "BUF"
+    },
+    {
+     "season": 2025,
+     "champion": "SEA",
+     "chance": 0.0983,
+     "favorite": "LA"
+    }
+   ]
+  }
+ ]
+}
