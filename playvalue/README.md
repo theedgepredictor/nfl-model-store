@@ -61,7 +61,7 @@ Percent of squared error removed when added, with a 90% range from redrawing wee
 | --- | --- | --- |
 | Matchup model | 64.5% | 66.2% |
 | With ratings and `pv_qb_change` | 65.3% | 66.6% |
-| Elo, ratings and `pv_qb_change` only | 65.0% | 66.2% |
+| Elo, ratings and `pv_qb_change` only | 65.0% | 66.1% |
 | Betting line | 65.7% | 67.5% |
 
 So it helps the yards. For winners the gain is about 10 and 5 games, too few to tell from luck, and the average margin miss does not improve in the second period.
