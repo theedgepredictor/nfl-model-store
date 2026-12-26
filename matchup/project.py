@@ -50,6 +50,24 @@ def reserve(w, season, week):
     return r.assign(report_primary_injury="")
 
 
+# What a site can show of each defense: the stats that matter most for each position facing it
+ALLOWS = {"QB": ["passing_yards", "passing_tds"], "RB": ["rushing_yards", "rushing_tds", "receiving_yards"],
+          "WR": ["receptions", "receiving_yards", "receiving_tds"], "TE": ["receptions", "receiving_yards", "receiving_tds"]}
+
+
+def defense_allows(panel, season, week):
+    """{(game_id, defense): {pos: {stat: x}}}. x is what that defense lately gave up per game to the position, above (+) or below (-) what
+    those players usually get, from earlier games only. It is the same number the player model reads."""
+    out = {}
+    for stat in dict.fromkeys(s for v in ALLOWS.values() for s in v):
+        d = panel[players.usable(panel, stat)]
+        a = d[["game_id", "opp", "pos", "season", "week"]].assign(x=players.allowed(d, stat).allow_f)
+        for r in a[(a.season == season) & (a.week == week) & a.x.notna()].drop_duplicates(["game_id", "opp", "pos"]).itertuples():
+            if stat in ALLOWS.get(r.pos, []):
+                out.setdefault((r.game_id, r.opp), {}).setdefault(r.pos, {})[stat] = _n(r.x, 2 if stat.endswith("tds") else 1)
+    return out
+
+
 def check_starters(t, table):
     """Every team needs exactly one quarterback. Say so when it is not the schedule's listed one, who must then be on a reserve list."""
     for r in t[t.points.isna()].itertuples():
@@ -102,6 +120,7 @@ def week_json(w, season, week, table=None):
                 range=ranges.team_fields(likely, {s: getattr(r, f"p_{s}") for s in teams.STATS}),
                 why={k: _n(y[k] - o[k], 2) for k in why.columns if k != "is_home_side"},
                 units=rank.loc[r.team].astype(int).to_dict(),
+                opp_allows=allows.get((gid, r.opp), {}),  # what the defense this side faces gives up to each position
                 situation=dict(miles=round(r.miles), rest=int(r.rest), playoff_odds=_n(r.playoff_odds, 2), imp_playoff=_n(r.imp_playoff, 2), imp_first=_n(r.imp_first, 2),
                                pass_lean=_n(r.coach_pass_lean * 100), go=_n(r.coach_go * 100, 0), tempo=_n(r.coach_tempo), streak=_n(r.streak),
                                news_tone=_n(r.news_tone) if w.news is not None else None),
