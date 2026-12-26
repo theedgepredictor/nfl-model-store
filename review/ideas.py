@@ -10,7 +10,7 @@ from . import tables
 KEY = ["game_id", "team"]
 PLAY = ["game_id", "play_id", "posteam", "defteam", "play_type", "epa", "wp", "down", "score_differential",
         "qtr", "home_team", "total_home_score", "total_away_score", "penalty", "penalty_team", "penalty_type",
-        "fumble", "fumble_forced", "fumble_lost", "interception", "special_teams_play",
+        "fumble", "fumble_forced", "fumble_lost", "fumbled_1_team", "interception", "special_teams_play",
         "fumble_out_of_bounds", "pass_defense_1_player_id", "fixed_drive", "drive_start_transition",
         "yardline_100", "return_yards", "game_seconds_remaining"]
 PAIRS = {"script": "script", "lead": "trail", "trail": "lead", "open_game": "open_game",
@@ -24,7 +24,7 @@ PROCEDURE = (r"false start|delay of game|off[ -]?side|neutral zone|encroachment|
 
 def _season(y):
     p = data.read(f"play_by_play_{y}", PLAY).sort_values(["game_id", "play_id"])
-    for c in ("posteam", "defteam", "home_team", "penalty_team"):
+    for c in ("posteam", "defteam", "home_team", "penalty_team", "fumbled_1_team"):
         p[c] = data.fix_team(p[c])
     d = p[p.play_type.isin(["pass", "run"]) & p.epa.notna()]
     k = [d.game_id, d.posteam]
@@ -40,7 +40,8 @@ def _season(y):
     side = [p.game_id, p.posteam]
     defended = picks | (p.play_type.eq("pass") & p.pass_defense_1_player_id.notna())
     live = p.fumble.eq(1) & ~p.fumble_out_of_bounds.eq(1)
-    recovery = (.5 - p.fumble_lost).where(live, 0)
+    # on a muffed punt the team that dropped it is not the one listed with the ball
+    recovery = (.5 - p.fumble_lost).where(live, 0) * np.where(p.fumbled_1_team.fillna(p.posteam) == p.posteam, 1, -1)
     by_drive = k + [d.fixed_drive]
     drive = d.groupby(by_drive)
     # Skip clock stops between a change of possession and the first snap.

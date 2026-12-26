@@ -30,7 +30,7 @@ python -m pytest review/tests
 | `source` | `saved` (written before kickoff) or `rebuilt` (made afterwards from what was known before; never count it as a live record). `made` is when |
 | `projected`, `actual`, `line` | `{home, away, margin, total}` points, home minus away; `projected` adds `home_win` (0 to 1). `line` is null when there was none |
 | `miss` | `{margin, total, winner_right, margin_range: [low, high], total_range: [low, high], margin_in_range, total_in_range}`. Actual minus projected. `winner_right` is null for a tie |
-| `verdict` | `{cause, label, group, sure, headline}`. `group` is `variance`, `not_ours` or `knowable`; `sure` is `high`, `medium` or `low` |
+| `verdict` | `{cause, label, group, sure, headline}`. `group` is `variance`, `not_ours`, `knowable` or `unexplained`; `sure` is `high`, `medium` or `low` |
 | `causes` | Everything that moved the margin, biggest first: `[{cause, label, group, points, helped, sure, evidence}]`. `points` is always positive, `helped` is the team code it helped. They overlap, so don't add them up |
 | `points_from` | `[{part, label, points, expected}]`, home minus away. `points` adds up to the real margin and `expected` to the projected one |
 | `lineup` | Regulars who left or never played: `[{id, name, team, pos, kind, quarter, snaps_expected, snaps}]`. `kind` is `left`, `left_likely` or `scratch` |
@@ -39,6 +39,8 @@ python -m pytest review/tests
 | `writeup` | `[paragraph, ...]`, plain text |
 
 `data/game_reviews/ideas.json`: `[{id, name, group, why, status, results: [{target, period, gain_pct, z}], tested_at}]`. `status` is `idea`, `failed`, `trial` (passed the tests, now being checked on games not yet played) or `used`.
+
+Only the 2026 week files are in the repository. `index.json` lists 2019 to 2025 as well; those files are about 9 MB a season, so build them with `review.run`.
 
 ## The weekly loop
 
@@ -53,7 +55,7 @@ Both periods have been looked at many times, so games not yet played are the onl
 
 - **Range.** 80% of earlier seasons' misses were smaller than the range's reach. A result inside it is ordinary variance, and the writeup says so even when the wrong team won.
 - **Points.** Every play's value (nflverse EPA) goes to one part: turnovers, kicks, penalties, late downs, early passing, early running. What we expected from each part comes from our projected margin, fitted on earlier seasons.
-- **Injuries.** The play by play names who was hurt on a play. If he then missed a third of the snaps we expected, he counts as hurt during the game. If only the next injury report says so, he is `left_likely`. The points given to a loss are the average cost in earlier seasons: about 7 for a quarterback's full game, 1 to 3 for other regulars.
+- **Injuries.** The play by play names who was hurt on a play. If he then missed a third of the snaps we expected, he counts as hurt during the game. If only his absence soon after says so, he is `left_likely`. The points given to a loss are the average cost in earlier seasons: about 7 for a quarterback's full game, 1 to 3 for other regulars.
 - **Causes overlap** and none is proven. An injured quarterback also throws interceptions.
 - **Rebuilt projections know two things a real one may not:** the closing betting line for player and team stats, and the weather measured at kickoff. They can also name the wrong quarterback, where a real one reads the listed starter.
 

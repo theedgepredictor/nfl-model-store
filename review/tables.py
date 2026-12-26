@@ -35,11 +35,23 @@ def rebuild(last):
     w.teams[w.teams.season >= FIRST].to_parquet(CACHE / "teams.parquet")
 
 
+def with_saved_snaps(pl):
+    """Who was expected to play, as the file saved before kickoff had it. A player it does not show was not expected."""
+    saved = saved_games()
+    snap = {(i, q["id"]): q["snap"] for i, g in saved.items() for side in ("home", "away") for group in g[side]["players"].values() for q in group if "id" in q}
+    k = pl.game_id.isin(saved)
+    pl.loc[k, "exp_snap"] = [snap.get(x, 0.) for x in zip(pl.game_id[k], pl.player_id[k])]
+    qb = k & pl.pos.eq("QB")
+    pl.loc[qb, "qb1"] = pl.exp_snap[qb].gt(0).astype(float)
+    return pl
+
+
 def read_facts(seasons, refresh=()):
     """Facts by season, worked out once. `refresh` names seasons whose files changed."""
     out = []
     todo = [y for y in seasons if y in refresh or not (CACHE / f"lineup_{y}.parquet").exists()]
     pl = pd.read_parquet(CACHE / "players.parquet", columns=[c for c in WHO if c not in ("status", "rank")]) if todo else None
+    pl = with_saved_snaps(pl) if todo else None
     for y in seasons:
         names = [CACHE / f"{n}_{y}.parquet" for n in ("games", "script", "lineup")]
         if y in todo:

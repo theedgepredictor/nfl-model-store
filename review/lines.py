@@ -27,9 +27,9 @@ def ranges(players, y, back=6, bins=12):
             g = o.groupby("b")
             at, lo, hi = g[f"p_{s}"].mean(), g.y.quantile(.1), g.y.quantile(.9)
             p = now.loc[i, f"p_{s}"]
-            now.loc[i, f"low_{s}"] = np.interp(p, at, lo)
+            now.loc[i, f"low_{s}"] = np.interp(p, at, lo).round(1)
             # past the last bin the high end keeps growing with the projection
-            now.loc[i, f"high_{s}"] = np.interp(p, at, hi) * np.maximum(1, p / at.iloc[-1])
+            now.loc[i, f"high_{s}"] = (np.interp(p, at, hi) * np.maximum(1, p / at.iloc[-1])).round(1)
     return now
 
 
@@ -58,14 +58,14 @@ def reason(r, away, script):
     a = 0 if pd.isna(a) else a
     if getattr(r, f"low_{main}") <= a <= getattr(r, f"high_{main}") or pd.isna(getattr(r, f"low_{main}")):
         return None, None
-    if not r.snap > 0 and a > 0:
-        return "variance", "His snap count is missing, so the cause can't be checked."
+    if not r.snap > 0 and r.played == 1:
+        return ("playing time", "The snap counts give him no plays on offense or defense.") if a < p else ("variance", "His snap count is missing, so the cause can't be checked.")
     if not r.snap > 0:
         q = isinstance(r.report_status, str) and r.report_status
         return "did not play", f"Never played. {'He was listed as ' + q.lower() + '.' if q else 'He was not on the injury report as doubtful or out.'}"
     if away is not None and away.kind in ("left", "left_likely") and a < p:
         when = f" in quarter {int(away.qtr)}" if pd.notna(away.qtr) and away.qtr <= 4 else ""
-        sure = "Hurt" if away.kind == "left" else "Probably hurt (listed as out soon after)"
+        sure = "Hurt" if away.kind == "left" else "Probably hurt (he missed time soon after)"
         return "injury", f"{sure}{when}. Played {r.snap:.0%} of the snaps, not the {r.exp_snap:.0%} we expected."
     if main not in WORK:
         return ("playing time", f"Played {r.snap:.0%} of the snaps against {r.exp_snap:.0%} expected.") if (r.snap - r.exp_snap) * (a - p) > 0 and abs(r.snap - r.exp_snap) >= .2 else ("variance", "Nothing in the data explains it beyond chance.")

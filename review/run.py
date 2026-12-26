@@ -39,6 +39,8 @@ def with_saved(tm, pl, saved):
             if i is not None:
                 pl.loc[i, [f"p_{s}" for s in SHOW.get(q["pos"], [])]] = [q.get(s) for s in SHOW.get(q["pos"], [])]
                 pl.loc[i, "exp_snap"] = q["snap"]
+                if q["pos"] == "QB":
+                    pl.loc[i, "qb1"] = 1
     known = {k for k in row if k[1] in {q["id"] for side in ("home", "away") for group in saved[k[0]][side]["players"].values() for q in group if "id" in q}}
     # a player the saved file does not show has only a rebuilt number, so he is left out of that game
     return tm, pl[[g not in saved or (g, p) in known for g, p in zip(pl.game_id, pl.player_id)]]
@@ -47,7 +49,7 @@ def with_saved(tm, pl, saved):
 def game(r, two, squad, away, script, saved, names):
     causes, pick, sure = sort.judge(r, away)
     miss, total = r.margin - r.proj, r.total - r.proj_total
-    in_m, in_t = abs(miss) <= r.margin_reach, r.total_low <= r.total <= r.total_high
+    in_m, in_t = sort.inside(r), r.total_low <= r.total <= r.total_high
     label, group, _ = sort.CAUSES[pick]
     g = dict(id=r.game_id, kickoff=r.kickoff.isoformat(), home=r.team, away=r.opp, source="saved" if saved else "rebuilt", made=saved["made"] if saved else None,
              projected=dict(home=n(r.own_points), away=n(r.opp_own_points), margin=n(r.proj), total=n(r.proj_total), home_win=n(teams.win_prob(r.proj), 3)),
@@ -87,7 +89,6 @@ def review(y, tm, pl, facts):
     gm, script, away = facts
     d = sort.frame(tm, gm)
     d = d[d.season.lt(y) | d.game_id.isin(pl.game_id)].reset_index(drop=True)  # wait for snap counts
-    away = away[~away.game_id.isin(saved) | pd.Series(list(zip(away.game_id, away.player_id)), away.index).isin(set(zip(pl.game_id, pl.player_id)))]
     net, away = sort.lost_snaps(d, away)
     now, _ = sort.season_parts(d, net, y)
     names = data.id_map().set_index("gsis_id").display_name
@@ -122,7 +123,7 @@ def main():
     a = a.parse_args()
     tm, pl = pd.read_parquet(tables.CACHE / "teams.parquet"), None
     stats = sorted({s for v in SHOW.values() for s in v})
-    cols = ["game_id", "season", "week", "team", "player_id", "pos", "snap", "exp_snap", "qb1", "report_status", "report_primary_injury"] + stats + [f"p_{s}" for s in stats]
+    cols = ["game_id", "season", "week", "team", "player_id", "pos", "played", "snap", "exp_snap", "qb1", "report_status", "report_primary_injury"] + stats + [f"p_{s}" for s in stats]
     pl = pd.read_parquet(tables.CACHE / "players.parquet", columns=cols, filters=[("season", ">=", a.season - 6), ("season", "<=", a.season), ("exp_snap", ">", .08)])
     pl = pl[pl.pos.isin(list(SHOW))].reset_index(drop=True)
     done = review(a.season, tm, pl, tables.read_facts(range(tables.FIRST, a.season + 1)))

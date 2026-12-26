@@ -78,3 +78,22 @@ def test_a_muffed_punt_is_charged_to_the_team_that_dropped_it(monkeypatch):
 def test_nobody_is_absent_before_snap_counts_are_out():
     d = pd.DataFrame({"game_id": ["a"] * 25 + ["b"] * 25, "snap": [1.] * 25 + [1., 1.] + [None] * 23})
     assert facts.has_snaps(d).groupby(d.game_id).first().to_dict() == {"a": True, "b": False}
+
+
+def test_a_result_on_the_edge_of_the_range_shown_is_inside_it():
+    assert sort.inside(game_row(proj=-2.35, margin=14., margin_reach=16.33))
+
+
+def test_special_teams_only_is_not_a_scratch():
+    d = pd.DataFrame(dict(game_id="g", team="AAA", player_id=["a", "b"], pos="LB", season=2026, week=7, kickoff=pd.Timestamp("2026-10-25"), exp_snap=.7, snap=0., played=[1., 0.], hurt=0, qb1=0,
+                          report_status=None, report_primary_injury=None, rating=70.))
+    away = facts.lineup(d, pd.DataFrame(columns=["game_id", "player_id", "qtr"]))
+    assert away[["player_id", "kind"]].values.tolist() == [["b", "scratch"]]
+
+
+def test_a_saved_file_decides_who_was_expected(monkeypatch):
+    side = {"players": {"OL": [dict(id="a", pos="OL", snap=.98)], "QB": [dict(id="q", pos="QB", snap=.95)]}}
+    monkeypatch.setattr(tables, "saved_games", lambda: {"g": dict(home=side, away={"players": {}})})
+    pl = pd.DataFrame(dict(game_id=["g", "g", "g", "g", "old"], player_id=["a", "b", "q", "r", "a"], pos=["OL", "OL", "QB", "QB", "OL"], exp_snap=[.2, .9, .1, .9, .4], qb1=[0., 0., 0., 1., 0.]))
+    out = tables.with_saved_snaps(pl)
+    assert out.exp_snap.tolist() == [.98, 0, .95, 0, .4] and out.qb1.tolist() == [0, 0, 1, 0, 0]

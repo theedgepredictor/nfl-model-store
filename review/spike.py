@@ -73,7 +73,7 @@ def compare(f, base, trial):
 
 
 def compare_line(f, base, trial):
-    d = f[["season", "spread"]].assign(base=base, trial=trial)[f.is_home_side == 1].dropna()
+    d = f[["season", "spread"]].assign(base=base, trial=trial)[(f.is_home_side == 1) & f.points.notna()].dropna()
     old, new = (d.base - d.spread) ** 2, (d.trial - d.spread) ** 2
     out = []
     for period, (start, end) in PERIODS.items():

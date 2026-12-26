@@ -7,7 +7,7 @@ def test_recovery_luck_counts_both_teams_and_skips_balls_out_of_bounds(monkeypat
     plays = pd.DataFrame(0, index=range(3), columns=ideas.PLAY).assign(
         game_id="a", play_id=range(3), posteam=["A", "B", "A"], defteam=["B", "A", "B"],
         home_team="A", play_type="run", penalty_type="", fumble=1,
-        fumble_lost=[0, 1, 0], fumble_out_of_bounds=[0, 0, 1])
+        fumble_lost=[0, 1, 0], fumbled_1_team=["A", "B", "A"], fumble_out_of_bounds=[0, 0, 1])
     monkeypatch.setattr(ideas.data, "read", lambda *args: plays)
     games = ideas._season(2020)
     assert set(games) == ideas.GAME_COLS

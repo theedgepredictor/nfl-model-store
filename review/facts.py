@@ -120,7 +120,7 @@ def has_snaps(d):
 def lineup(players, hurt):
     """Expected regulars who did not play as expected, and why the data says so.
 
-    `kind`: left (hurt on a play and lost at least a third of his snaps), left_likely (same, but only the next injury report says so), scratch (no snaps at all).
+    `kind`: left (hurt on a play and lost at least a third of his snaps), left_likely (same, but only his absence soon after says so), scratch (never played, not even on special teams).
     """
     players = players.sort_values("kickoff", kind="stable")
     d = players[(players.exp_snap >= .5) & (players.hurt < 3) & (players.pos.ne("QB") | players.qb1.eq(1))].copy()
@@ -132,7 +132,7 @@ def lineup(players, hurt):
     short = d.snap <= d.exp_snap * .67
     # no later row this season means a reserve list, unless it was the team's last game
     nexthurt = (d.next_hurt.ge(2) & d.next_gap.le(2) & d.next_season) | (d.next_gap.gt(2) & d.next_season)
-    d["kind"] = np.select([d.snap == 0, short & d.qtr.notna(), short & nexthurt], ["scratch", "left", "left_likely"], "")
+    d["kind"] = np.select([d.snap.eq(0) & d.played.ne(1), short & d.qtr.notna(), short & nexthurt], ["scratch", "left", "left_likely"], "")
     d["lost"] = (d.exp_snap - d.snap).clip(lower=0)
     return d[d.kind != ""][["game_id", "team", "player_id", "pos", "kind", "qtr", "lost", "exp_snap", "snap", "report_status", "report_primary_injury", "rating"]]
 

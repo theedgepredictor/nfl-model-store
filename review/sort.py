@@ -68,7 +68,7 @@ def season_parts(d, net, y, back=8):
     miss = old.margin - old.proj
     now["margin_reach"] = miss.abs().quantile(.8)
     low, high = (old.total - old.proj_total).quantile([.1, .9])
-    now["total_low"], now["total_high"] = now.proj_total + low, now.proj_total + high
+    now["total_low"], now["total_high"] = (now.proj_total + low).round(1), (now.proj_total + high).round(1)
     for p in PARTS:
         b = _fit(old[["proj"]].to_numpy(), old[p].to_numpy())
         now[f"exp_{p}"] = b[0] + b[1] * now.proj
@@ -79,6 +79,11 @@ def season_parts(d, net, y, back=8):
         now[f"pts_{c}"] = k * net.loc[now.index, c]
     now["freak_usual"], now["per_play"] = old.freak_tds.mean(), (old.total / old.plays).mean()
     return now, dict(zip(net.columns, w.round(2)))
+
+
+def inside(r):
+    """Judged on the rounded range the review shows, so the two never disagree."""
+    return round(r.proj - r.margin_reach, 1) <= r.margin <= round(r.proj + r.margin_reach, 1)
 
 
 def judge(r, lineup):
@@ -100,7 +105,7 @@ def judge(r, lineup):
         if c["cause"] in ("line_knew", "injuries", "scratches", "outplayed"):
             c["sure"] = "medium" if c["share"] >= .35 else "low"
     out = [c for c in out if c["cause"] != "line_knew" or line_closer]
-    if abs(miss) > r.margin_reach:
+    if not inside(r):
         pick = next((k for k in ("wrong_starter", "qb_left") if size.get(k, 0) >= .2), None)
         if not pick:
             top = max((k for k in ("turnovers", "kicks", "late_downs", "injuries", "scratches") if size.get(k, 0) >= .4), key=size.get, default=None)

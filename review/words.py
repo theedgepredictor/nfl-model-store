@@ -94,7 +94,7 @@ def writeup(g, r, total):
             how = {"high": "That swing is most of the miss.", "medium": "That swing is part of the miss.", "low": "This is a possible reason, not a proven one."}[v["sure"]]
             if v["cause"] in ("qb_left", "wrong_starter"):
                 how = f"A change like this has cost about {pts(top['points'])} on average, out of the {abs(miss['margin']):.0f} we missed by."
-            out.append(f"{'Clearest event' if v['cause'] in ('qb_left', 'wrong_starter') else 'Biggest single part'}: {v['label'].lower()}. {top['evidence']} {how}")
+            out.append(f"{'Clearest event' if v['cause'] in ('qb_left', 'wrong_starter') else 'The clearest part we can name'}: {v['label'].lower()}. {top['evidence']} {how}")
     rest = [c for c in g["causes"] if c is not top and c["points"] >= 3 and c["cause"] != "outplayed" or (c["cause"] in ("qb_left", "wrong_starter") and c is not top)][:3]
     if rest:
         out.append(("Also in play: " if not miss["margin_in_range"] else "What moved the score, for the record: ") + " ".join(f"{c['label']} (helped {c['helped']}). {c['evidence']}" for c in rest))
