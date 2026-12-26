@@ -20,7 +20,6 @@ from . import backtest, lines
 FRESH = pd.Timedelta(days=4)  # odds-data collects four days a week, at most three days apart; anything older has stopped updating
 RECORD = ["lines", "right", "lean_profit", "picks", "won", "profit", "profit_range", "luck", "check"]
 STAKE = 100
-THROUGH = 15  # the check covers a stat once it has reached this week
 NEWS = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries"  # has the inactive lists 90 minutes before kickoff; nflverse gets them a day later
 ROLE = .2  # share of the snaps from which a player's absence changes his teammates' work
 
@@ -79,7 +78,7 @@ def rows(game, x, stats, now):
 def build(week, x, record, old, now):
     """A game that has started keeps the lines published before it did: later files can hold lines taken during play."""
     # a stat that won the test stays a plain comparison until it has also won on weeks the test never saw
-    proven = {s: dict(r, edge=r["edge"] and bool(record["checked"]) and record["checked"][-1] >= THROUGH) for s, r in record["stats"].items()}
+    proven = {s: dict(r, edge=r["edge"] and bool(record["checked"]) and record["checked"][-1] >= backtest.THROUGH) for s, r in record["stats"].items()}
     kept = old["games"] if old and (old["season"], old["week"]) == (week["season"], week["week"]) else {}
     games = {}
     for g in week["games"]:

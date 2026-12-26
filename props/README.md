@@ -17,12 +17,12 @@ python -m pytest props/tests
 
 ## Result
 
-Chosen on 2023-2024, judged on 2025 and weeks 1-5 of 2026. Profit is per unit bet at the stated price, with a 90% range over games.
+Chosen on 2023-2024, judged on 2025 and weeks 1-5 of 2026. Profit is per unit bet at the stated price, with a 90% range over games. When this ran, 2026 week 5 was only half collected, with no tackles, and weeks 1 and 3 each missed tackles for one game.
 
 | | Lines | Our miss | Line's miss | Picks | Won | Profit | At real books | |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tackles | 3,636 | 2.03 | 2.07 | 1,000 | 62.0% | +12.2% (7.6 to 16.8) | +12.9% (7.7 to 18.1) | Beat the line |
-| Rushing + receiving yards | 2,141 | 26.0 | 25.5 | 410 | 62.2% | +16.8% (9.6 to 24.0) | +15.0% (7.8 to 22.2) | Beat the line |
+| Tackles | 3,636 | 2.03 | 2.07 | 1,000 | 62.0% | +12.2% (7.6 to 16.8) | +12.9% (7.7 to 18.1) | Passed here, failed the check |
+| Rushing + receiving yards | 2,141 | 26.0 | 25.5 | 410 | 62.2% | +16.8% (9.6 to 24.0) | +15.0% (7.8 to 22.2) | Passed here, failed the check |
 | Receiving yards | 4,567 | 19.4 | 18.7 | 722 | 57.3% | +8.6% (2.8 to 14.5) | +7.6% (2.4 to 12.9) | Short of the bar |
 | Rushes | 1,881 | 2.99 | 2.92 | 310 | 59.4% | +10.6% (2.0 to 18.9) | +12.4% (4.5 to 20.2) | Short of the bar |
 | Rushing yards | 2,061 | 18.3 | 17.7 | 1,361 | 55.6% | +5.1% (1.1 to 8.9) | +2.5% (-1.4 to 6.4) | Short of the bar |
@@ -38,7 +38,14 @@ The line's own chance, with the books' cut taken out, is moved by a weight on th
 
 ## The check
 
-A winner is shown as a plain comparison until it also wins on weeks the test never saw: 2026 from week 6. The bar was set before looking: no profit in at most 10% of redrawn seasons, at the consensus and at the real books, with at least 20 picks at each.
+A winner is shown as a plain comparison until it also wins on weeks the test never saw. The bar was set before looking: no profit in at most 10% of redrawn seasons, at the consensus and at the real books, with at least 20 picks at each. It was played once, on 2026 weeks 6-15, with nothing changed. **Neither winner passed, so no stat has an edge.**
+
+| | Picks | Won | Profit | No profit in | At real books | No profit in | |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Tackles | 260 | 60.3% | +9.0% (0.5 to 17.8) | 4% | +4.1% (-4.1 to 12.6) | 21% | Failed at the books |
+| Rushing + receiving yards | 147 | 47.6% | -10.7% (-22.9 to 1.8) | 92% | -11.7% (-22.7 to -1.1) | 97% | Failed |
+
+These weeks are used up: a changed rule needs weeks after 15 to prove itself. The lines were collected after the games, like nearly all of the test's.
 
 ## The paper bets
 

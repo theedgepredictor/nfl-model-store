@@ -8,7 +8,11 @@
   2026,
   5
  ],
- "checked": null,
+ "checked": [
+  2026,
+  6,
+  15
+ ],
  "stats": {
   "attempts": {
    "chosen_on": 1001,
@@ -529,7 +533,27 @@
     ],
     "luck": 0.001
    },
-   "edge": true
+   "edge": false,
+   "check": {
+    "picks": 147,
+    "won": 0.4762,
+    "profit": -0.1066,
+    "profit_range": [
+     -0.2292,
+     0.0177
+    ],
+    "luck": 0.9217,
+    "books": {
+     "picks": 347,
+     "won": 0.4697,
+     "profit": -0.1172,
+     "profit_range": [
+      -0.227,
+      -0.0108
+     ],
+     "luck": 0.9653
+    }
+   }
   },
   "rushing_yards": {
    "chosen_on": 2979,
@@ -642,7 +666,27 @@
     ],
     "luck": 0.0
    },
-   "edge": true
+   "edge": false,
+   "check": {
+    "picks": 260,
+    "won": 0.6031,
+    "profit": 0.0899,
+    "profit_range": [
+     0.0049,
+     0.1778
+    ],
+    "luck": 0.044,
+    "books": {
+     "picks": 276,
+     "won": 0.5797,
+     "profit": 0.0414,
+     "profit_range": [
+      -0.0414,
+      0.1261
+     ],
+     "luck": 0.2075
+    }
+   }
   },
   "total": {
    "chosen_on": 570,
