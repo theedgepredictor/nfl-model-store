@@ -13,7 +13,7 @@ from matchup import data
 from . import backtest, lines
 
 FRESH = pd.Timedelta(days=4)  # odds-data collects four days a week, at most three days apart; anything older has stopped updating
-RECORD = ["lines", "right", "right_range", "our_miss", "line_miss", "picks", "won", "profit", "profit_range", "check"]
+RECORD = ["lines", "right", "right_range", "lean_profit", "our_miss", "line_miss", "picks", "won", "profit", "profit_range", "check"]
 
 
 def rows(game, x, stats, now):
