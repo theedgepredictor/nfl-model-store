@@ -17,7 +17,7 @@ SMALL = ["passing_tds", "passing_interceptions", "sacks_suffered", "rushing_tds"
          "def_interceptions", "def_tackles_for_loss", "def_qb_hits", "fg_made", "fg_att", "pat_made"]  # get a chance of at least one, not a range
 SIGNED = ["passing_air_yards", "receiving_air_yards"]  # passes behind the line make these truly negative
 FLAT = ["passing_interceptions"]  # the projection says nothing here: it scored worse than the plain rate for all starters
-TABLE = data.HERE / "range_table.json"  # fitted on 2015-2025
+TABLE = data.HERE / "range_table.json"  # fitted on 2015-2025, so ranges on a rerun of an earlier season have seen its results
 MAIN = {"QB": "passing_yards", "RB": "scrimmage_yards", "WR": "receiving_yards", "TE": "receiving_yards", **dict.fromkeys(DEF, "tackles")}
 LEVELS = ["steady", "typical", "volatile"]
 ENOUGH = 300  # past rows needed before players on the injury report get a curve of their own
@@ -88,7 +88,7 @@ def fit(b, t):
         odds.append(read(out["swing"][pos], q.p_main).sum(1))
     out["levels"] = np.quantile(np.concatenate(odds), [1 / 3, 2 / 3]).round(4).tolist()
     t = t.assign(total=t.points + t.opp_points, margin=t.points - t.opp_points, p_total=t.p_points + t.p_opp_points, p_margin=t.p_points - t.p_opp_points)
-    for s in [c[2:] for c in t if c.startswith("p_") and c != "p_opp_points"]:
+    for s in [c[2:] for c in t if c.startswith("p_") and c != "p_opp_points" and c[2:] in t]:  # p_tackles has no team outcome
         q = t[[s, f"p_{s}"]].dropna()
         out["team"][s] = (curve(q[f"p_{s}"], q[s], lambda y: _edges(y, s in TEAM_SMALL), share=.25, least=300) if s in TEAM_SIZED
                           else np.quantile(q[s] - q[f"p_{s}"], [.1, .9]).round(4).tolist())  # else the same usual misses at every size
