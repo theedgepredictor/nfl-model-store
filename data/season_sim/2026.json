@@ -1516,7 +1516,7 @@
    {
     "week": 8,
     "brier": 0.1382,
-    "brier_elo": 0.139,
+    "brier_elo": 0.1391,
     "brier_equal": 0.2432,
     "beats_elo": true,
     "beats_equal": true,
