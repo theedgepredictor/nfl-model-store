@@ -61,7 +61,7 @@ def load(season, week, weekly=None, team_rows=None):
     for key in ("ngs_rush", "ngs_rec"):
         d = _optional(EXTRA[key].split("/")[1])
         if d is not None:
-            d = d[(d.season == season) & (d.season_type == "REG") & (d.week > 0)].rename(columns={"player_gsis_id": "id", "team_abbr": "team"})
+            d = d[(d.season == season) & d.season_type.isin(["REG", "POST"]) & (d.week > 0)].rename(columns={"player_gsis_id": "id", "team_abbr": "team"})
             form[key] = d.assign(team=data.fix_team(d.team)).merge(codes, on=["week", "team"])
     t = data.read(f"stats_team_week_{season}")
     form["team_stats"] = t.assign(id=data.fix_team(t.team))

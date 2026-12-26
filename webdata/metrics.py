@@ -88,6 +88,8 @@ def recent(played, tables, team=False):
             try:
                 a = m.eval(top).astype(float)
                 b = m.eval(bottom).astype(float).where(a.notna() | (bottom == "games")) if bottom else None
+                if b is not None and bottom != "games":
+                    a = a.where(b.notna())  # a rate needs both halves of the same game
             except NameError:  # the file came without that column
                 a = None
             if a is not None:

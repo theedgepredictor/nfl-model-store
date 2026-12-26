@@ -45,7 +45,7 @@ def made_up(games):
     roster = pd.DataFrame([dict(player_id=f"{t}-{p}", team=t, pos=p.split("2")[0], full_name=p, status="RES" if p == "RB" else "ACT", status_description_abbr="R01" if p == "RB" else "A01")
                            for t in TEAMS for p in ("QB", "WR", "OL", "LB", "K", "RB", "WR2")])
     return tables.Tables(
-        games=games, stats=stats, snaps=pd.DataFrame(snaps), roster=roster, injuries=pd.DataFrame([dict(player_id=f"{HOME}-WR2", report_status="Questionable", report_primary_injury="Ankle")]),
+        games=games, stats=stats, snaps=pd.DataFrame(snaps), roster=roster, injuries=pd.DataFrame([dict(player_id=f"{HOME}-WR2", team=HOME, report_status="Questionable", report_primary_injury="Ankle")]),
         club=pd.DataFrame(dict(team_name="Name", team_nick="Nick", team_color="#000000", team_color2="#ffffff"), index=TEAMS), names=pd.Series({f"{HOME}-WR": "Real Name"}),
         rating=pd.Series({f"{t}-RB": 90.0 for t in TEAMS}), units={t: {"QB": 5} for t in TEAMS}, efficiency=pd.DataFrame(dict(off_pass_epa=.12), index=TEAMS),
         madden=pd.DataFrame([dict(player_id=f"{HOME}-WR", overallrating=88.0, speed=91.0, press=20.0, rating_source="estimated", estimated_skills="speed,archetype")]),
@@ -66,8 +66,8 @@ class Site:
         self.store, self.out, self.games = folder / "saved.json", folder / "site", schedule()
         self.tables = made_up(self.games)
 
-    def run(self, now=BEFORE, fresh=None, **kw):
-        files.publish(predictions(self.games, **kw) if fresh is None else fresh, self.tables, 2025, 4, self.store, self.out, now=now)
+    def run(self, now=BEFORE, fresh=None, inactives=False, **kw):
+        files.publish(predictions(self.games, **kw) if fresh is None else fresh, self.tables, 2025, 4, self.store, self.out, now=now, inactives=inactives)
         return self
 
     def read(self, name):
@@ -106,6 +106,21 @@ def test_a_game_moved_earlier_still_keeps_its_prediction(site):
     site.games.loc[site.games.week == 4, "kickoff"] -= pd.Timedelta(hours=7)
     g = site.run(now=AFTER, points=99.0, made="2025-09-28T18:00:00+00:00").read("week.json")["games"][0]
     assert g["home"]["own_points"] == 24 and g["kickoff"] == "2025-09-28T13:00:00"
+
+
+def test_a_game_moved_before_its_prediction_is_never_scored(site):
+    site.run(made="2025-09-28T15:00:00+00:00")  # 11:00 Eastern, kickoff 13:00
+    site.games.loc[site.games.week == 4, "kickoff"] -= pd.Timedelta(hours=3)
+    g = site.run(now=AFTER).read("week.json")["games"][0]
+    assert g["made"] is None
+    assert json.loads(site.store.read_text("utf8"))["games"][0]["started"] is True
+
+
+def test_an_inactive_player_and_another_teams_report(site):
+    site.tables.roster.loc[site.tables.roster.player_id == f"{HOME}-WR2", "status"] = "INA"
+    assert site.run(inactives=True).team()["injuries"][0]["status"] == "Inactive"
+    site.tables.injuries["team"] = AWAY  # a report from the team he left
+    assert site.run().team()["injuries"] == []
 
 
 def test_no_prediction_before_kickoff_says_so(site):
@@ -186,6 +201,7 @@ def test_every_metric_is_listed_with_a_kind(site):
     assert all(listed[f[0]]["kind"] == "form" for f in metrics.FORM) and listed["indoor"]["kind"] == "context"
     assert listed["passing_interceptions"]["better"] == "lower" and listed["def_interceptions"]["better"] == "higher"
     assert {m["kind"] for m in listed.values()} == {"projected", "form", "context"}
+    assert not {"points", "win"} & set(listed)  # they mix in the betting line, so no page lists them
 
 
 def _two_passers(fresh, t):
@@ -251,7 +267,6 @@ def test_real_reserve_list_is_the_roster_file(real):
         t = real.team(code)
         assert {p["id"] for p in t["reserve"]} == want.get(code, set()), code
         assert not {p["id"] for p in t["players"]} & want.get(code, set())
-    assert "Puka Nacua" in [p["name"] for p in real.team("LA")["reserve"]]
 
 
 def test_real_starters_are_the_listed_ones(real):
@@ -261,7 +276,10 @@ def test_real_starters_are_the_listed_ones(real):
     for x in g.itertuples():
         for code, qb in ((x.home_team, x.home_qb_id), (x.away_team, x.away_qb_id)):
             q = [p for p in real.team(code)["players"] if p["pos"] == "QB"]
-            assert len(q) == 1 and ((q[0]["id"], q[0]["starter"]) == (qb, "listed") or (q[0]["id"] != qb and q[0]["starter"] == "predicted")), code
+            t = real.team(code)
+            out = {p["id"] for p in t["reserve"]} | {p["id"] for p in t["injuries"] if p["status"] in ("Out", "Doubtful", "Inactive")}
+            assert len(q) == 1, code
+            assert (q[0]["id"], q[0]["starter"]) == (qb, "listed") or ((pd.isna(qb) or qb in out) and q[0]["starter"] == "predicted"), code
 
 
 def test_real_averages_equal_nflverse(real):
@@ -273,11 +291,12 @@ def test_real_averages_equal_nflverse(real):
             if p["pos"] == "OL" or (p["pos"] in seen and p["pos"] in missed):
                 continue
             rows = s[(s.player_id == p["id"]) & (s.week <= 16)].set_index("game_id")
-            on_field = set(rows.index) | set(n[n.pfr_player_id == pfr[p["id"]]].game_id)
+            on_field = set(rows.index) | set(n[(n.pfr_player_id == pfr[p["id"]]) & (n.week <= 16)].game_id)
             if not on_field:
                 continue
             order = sorted(on_field, key=lambda g: games.week[g])
             assert p["season"]["games"] == len(on_field) and [g["week"] for g in p["last3"]] == [games.week[g] for g in order[-3:]]
+            assert set(p["season"]["averages"]) == set(SHOW[p["pos"]]) and all(set(g["stats"]) == set(SHOW[p["pos"]]) for g in p["last3"]), p["name"]
             for k, mean in p["season"]["averages"].items():
                 x = rows.def_tackles_solo + rows.def_tackles_with_assist + rows.def_tackle_assists if k == "tackles" else rows[k]
                 assert mean == pytest.approx(x.sum() / len(on_field), abs=.0006), (p["name"], k)

@@ -1,5 +1,6 @@
 """Put the week, the 32 teams and the metric list together, check them, and only then write them."""
 import json
+import os
 from collections import Counter
 
 import pandas as pd
@@ -103,9 +104,9 @@ def _reserve(t, team):
 def _injuries(t, team, inactives):
     """Everyone with a game status on the injury report, and the inactive list when the projections used it. Reserve players have their own list."""
     r = t.roster[(t.roster.team == team) & ~t.roster.status.isin(RESERVE)]
-    r = r.merge(t.injuries[["player_id", "report_status", "report_primary_injury"]].drop_duplicates("player_id"), on="player_id", how="left")
+    r = r.merge(t.injuries[["player_id", "team", "report_status", "report_primary_injury"]].drop_duplicates(["player_id", "team"]), on=["player_id", "team"], how="left")
     if inactives:
-        r["report_status"] = r.report_status.where(r.report_status.notna() | (r.status != "INA"), "Inactive")
+        r["report_status"] = r.report_status.mask(r.status == "INA", "Inactive")
     r = r[r.report_status.notna()]
     rows = [dict(_person(t, p, p.report_status), why=p.report_primary_injury if isinstance(p.report_primary_injury, str) else "") for p in r.itertuples()]
     return sorted(rows, key=lambda p: -(p["rating"] or 0))
@@ -116,8 +117,10 @@ def _madden(t):
         return {}
     out = {}
     for r in t.madden.dropna(subset=["player_id"]).drop_duplicates("player_id").to_dict("records"):
-        guess = r.get("estimated_skills")
-        out[r["player_id"]] = dict(rating=_num(r["overallrating"], 0), estimated=r.get("rating_source") != "madden", skills={n: _num(r.get(k), 0) for k, n in SKILLS.items()},
+        guess, source = r.get("estimated_skills"), r.get("rating_source")
+        # older files do not mark estimates: there they are the fractions, as matchup.data reads them
+        estimated = source != "madden" if isinstance(source, str) else bool(r["overallrating"] % 1)
+        out[r["player_id"]] = dict(rating=_num(r["overallrating"], 0), estimated=estimated, skills={n: _num(r.get(k), 0) for k, n in SKILLS.items()},
                                    estimated_skills=[SKILLS[k] for k in guess.split(",") if k in SKILLS] if isinstance(guess, str) else [])
     return out
 
@@ -213,6 +216,8 @@ def publish(fresh, t, season, week, store, out, now=None, inactives=False):
         raise CheckFailed(f"{store} holds {old['season']} week {old['week']}")
     fresh = _load(json.dumps(fresh, default=str))
     saved = save_predictions(fresh, old, t.games, now)
+    # a game moved earlier can leave a prediction made after it began: never score that one
+    saved = [g if before_kickoff(g) else {**g, "started": True} for g in saved]
     site = dict(season=season, week=week, made=made, games=week_games(saved, fresh, t.games, now))
     clubs = team_files(site["games"], fresh, t, season, week, made, inactives)
     listed = metrics.listing(site)
@@ -220,9 +225,10 @@ def publish(fresh, t, season, week, store, out, now=None, inactives=False):
     files = {store: dict(season=season, week=week, made=made, games=saved), out / "week.json": site, out / "metrics.json": listed,
              **{out / "teams" / f"{c}.json": f for c, f in clubs.items()}}
     text = {p: json.dumps(f, ensure_ascii=False, allow_nan=False) for p, f in files.items()}
+    part = f".{os.getpid()}.part"  # two runs at once must not write into each other's staged files
     for p, s in text.items():
         p.parent.mkdir(parents=True, exist_ok=True)
-        p.with_suffix(".part").write_text(s, "utf8")
+        p.with_suffix(part).write_text(s, "utf8")
     # shortcut: files are swapped one by one, so a crash right here leaves a mix until the next run; swap folders if that ever matters
     for p in text:
-        p.with_suffix(".part").replace(p)
+        p.with_suffix(part).replace(p)
