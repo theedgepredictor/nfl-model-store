@@ -65,13 +65,13 @@ Both periods have been looked at many times, so games not yet played are the onl
 
 | Idea | Margin 2019-2021 | Margin 2022-2026 | Guessing the betting line, both periods | What it says |
 | --- | --- | --- | --- | --- |
-| Share of last season's players still here | +0.12% (1.9) | +0.06% (0.8) | +0.82% (5.5), +0.81% (4.0) | The best lead. The line uses it and we don't, but it stays just short of the bar on scores |
-| Head coach's record against our projections | +0.03% (0.1) | +0.13% (0.9) | +0.86% (1.0), +1.11% (1.5) | Weak. It looked better only while 2018 was included |
-| Both together | +0.14% (0.6) | +0.18% (1.1) | +1.59% (1.8), +1.86% (2.4) | Better in 6 of 8 seasons, but not beyond luck |
-| Head coach's first season, early weeks | +0.29% (3.0) | -0.05% (-0.3) | +0.17% (2.0), +0.13% (0.7) | Helped once, then stopped |
-| Leaving out settled plays | +0.24% (1.9) | -0.07% (-0.7) | +3.95% (5.7), -0.19% (-0.4) | Helped once, then stopped |
+| Share of last season's players still here | +0.12% (1.9) | +0.06% (0.8) | +0.82% (5.5), +0.86% (4.1) | The best lead. The line uses it and we don't, but it stays just short of the bar on scores |
+| Head coach's record against our projections | +0.03% (0.1) | +0.13% (0.9) | +0.86% (1.0), +1.29% (1.7) | Weak. It looked better only while 2018 was included |
+| Both together | +0.14% (0.6) | +0.18% (1.1) | +1.59% (1.8), +2.08% (2.7) | Better in 6 of 8 seasons, but not beyond luck |
+| Head coach's first season, early weeks | +0.29% (3.0) | -0.05% (-0.3) | +0.17% (2.0), +0.14% (0.8) | Helped once, then stopped |
+| Leaving out settled plays | +0.24% (1.9) | -0.07% (-0.7) | +3.95% (5.7), -0.15% (-0.3) | Helped once, then stopped |
 | Turnover and interception luck | -0.22%, -0.37% | about 0 | negative | Team form already leaves this out well enough |
-| Third and fourth down luck | -0.06% (-0.6) | -0.09% (-1.7) | +1.17% (2.7), -0.48% (-1.4) | No carry-over to use |
+| Third and fourth down luck | -0.06% (-0.6) | -0.09% (-1.7) | +1.17% (2.7), -0.45% (-1.3) | No carry-over to use |
 
 Share of squared error removed, with standard errors in brackets. The first period starts in 2019 because some rating settings were learned through 2018.
 
