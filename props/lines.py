@@ -14,6 +14,7 @@ STATS = {"passing_yards": "passing_yards", "attempts": "attempts", "completions"
          "kicking_points": "kicking_points", "field_goals_made": "fg_made", "extra_points_made": "pat_made"}
 PARTS = {"rushing_receiving_yards": {"rushing_yards": 1, "receiving_yards": 1}, "passing_rushing_yards": {"passing_yards": 1, "rushing_yards": 1},
          "kicking_points": {"fg_made": 3, "pat_made": 1}}
+GAME = ["spread", "total", "winner"]  # over means the home side for the spread and the winner
 LOPSIDED = ["passing_tds", "passing_interceptions", "def_sacks"]  # their lines sit at 0.5 or 1.5, so the prices do the work
 COLUMNS = ["bet_type", "event_id", "book_id", "action_network_player_id", "period", "side", "value", "odds", "join_name", "player_id", "season", "week", "last_updated"]
 KEY = ["season", "week", "event_id", "action_network_player_id", "stat"]
@@ -44,9 +45,28 @@ def pair(d, book=CONSENSUS):
     d = d[d.book_id == book]
     o = d[d.side == "over"][KEY + ["value", "odds", "join_name", "player_id", "last_updated"]].rename(columns={"value": "line", "odds": "over", "last_updated": "updated"})
     u = d[d.side == "under"][KEY + ["value", "odds"]].rename(columns={"value": "line", "odds": "under"})
-    x = o.merge(u, on=KEY + ["line"]).merge(books, on=KEY, how="left")
+    return priced(o.merge(u, on=KEY + ["line"]).merge(books, on=KEY, how="left"))
+
+
+def priced(x):
+    """Adds the over's chance with the books' cut taken out, and `base`, the number ours is held against."""
     a, b = 1 / payout(x.over), 1 / payout(x.under)
-    return x.assign(hold=a + b - 1, chance=a / (a + b))  # chance: the over's, with the books' cut taken out
+    return x.assign(hold=a + b - 1, chance=a / (a + b), base=x.line)
+
+
+def game_lines(g):
+    """The schedule's spread, total and winner prices in the same shape as the props. The winner is a yes or no, so ours is held against its chance."""
+    k = g[["season", "week", "game_id"]]
+    x = pd.concat([k.assign(stat="spread", line=g.spread_line, over=g.home_spread_odds, under=g.away_spread_odds),
+                   k.assign(stat="total", line=g.total_line, over=g.over_odds, under=g.under_odds),
+                   k.assign(stat="winner", line=.5, over=g.home_moneyline, under=g.away_moneyline)], ignore_index=True)
+    x = priced(x.dropna(subset=["line", "over", "under"]).astype({"line": float, "over": float, "under": float}))
+    return x.assign(base=x.base.mask(x.stat.eq("winner"), x.chance))
+
+
+def game_numbers(home, away, home_win):
+    """Ours, or the result, for each game stat. The winner counts 1 for home."""
+    return dict(spread=home - away, total=home + away, winner=home_win)
 
 
 def usable(x):
@@ -70,7 +90,9 @@ def match(x, games, roster):
     r = r.merge(side, on=["season", "week", "team"]).assign(name=lambda d: d.full_name.map(short))
     e = ["season", "week", "event_id"]
     seen = x.drop_duplicates(e + ["player_id"]).merge(r, on=["season", "week", "player_id"])
-    x = x.merge(seen.groupby(e).game_id.agg(lambda s: s.mode()[0]).reset_index(), on=e)
+    votes = seen.groupby(e + ["game_id"]).size().rename("n").reset_index()
+    votes = votes[votes.n.eq(votes.groupby(e).n.transform("max"))].drop_duplicates(e, keep=False)  # a tie says nothing, so that event is left out
+    x = x.merge(votes[e + ["game_id"]], on=e)
     by_name = r.drop_duplicates(["game_id", "name"], keep=False).set_index(["game_id", "name"]).player_id
     names = x.join_name.str.replace("-", "").str.replace("'", "")
     found = pd.Series(by_name.reindex(pd.MultiIndex.from_arrays([x.game_id, names])).to_numpy(), x.index)

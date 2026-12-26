@@ -1,17 +1,17 @@
 # Player props
 
-Sets our projections beside the final player prop lines, tests each stat against them, and writes the website's prop file.
+Sets our numbers beside the final player prop lines and the game's own lines, tests each stat against them, and writes the website's line and paper bet files.
 
 ```
 odds-data prop lines ─► match to player and game ─► drop lines not set before kickoff ─┐
-matchup projections, each made from earlier seasons and finished weeks ────────────────┼─► test ─► record.json ─► props.json
+matchup projections, each made from earlier seasons and finished weeks ────────────────┼─► test ─► record.json ─► props.json, bets.json
 results ────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ```
 python -m props.backtest                  # test on 2025 and 2026 weeks 1-5, writes props/record.json (about ten minutes, 3 GB)
 python -m props.backtest --check          # play the winners once on the later weeks of 2026, rules unchanged
-python -m props.publish --site <folder>   # after webdata: writes props.json beside week.json
+python -m props.publish --site <folder>   # after webdata: writes props.json and bets.json beside week.json
 python -m pytest props/tests
 ```
 
@@ -28,9 +28,9 @@ Chosen on 2023-2024, judged on 2025 and weeks 1-5 of 2026. Profit is per unit be
 | Rushing yards | 2,061 | 18.3 | 17.7 | 1,361 | 55.6% | +5.1% (1.1 to 8.9) | +2.5% (-1.4 to 6.4) | Short of the bar |
 | Sacks | 1,493 | 0.48 | 0.55 | 1,356 | 73.0% | +8.6% (5.2 to 11.8) | +4.9% (0.2 to 9.3) | Short of the bar: betting every under did as well |
 
-The other ten showed no edge or gave too few picks: attempts, completions, passing yards, touchdowns and interceptions, passing + rushing yards, receptions, field goals, extra points, kicking points.
+The rest showed no edge or gave too few picks: spread, total, winner, attempts, completions, passing yards, touchdowns and interceptions, passing + rushing yards, receptions, field goals, extra points, kicking points.
 
-16 stats with 6 thresholds each make 96 tries. A stat passes only when redrawn games show no profit less than 1 time in 320 (0.05 / 16), at the consensus line and again at the numbers and prices of three real books.
+19 stats with 6 thresholds each make 114 tries. A stat passes only when redrawn games show no profit less than 1 time in 380 (0.05 / 19), at the consensus line and again at the numbers and prices of three real books.
 
 ## How a pick is made
 
@@ -38,9 +38,16 @@ The line's own chance, with the books' cut taken out, is moved by a weight on th
 
 ## The check
 
-A winner is shown as a plain comparison until it also wins on weeks the test never saw: 2026 from week 6. The bar was set before looking: no profit in at most 10% of redrawn seasons, at the consensus and at the real books.
+A winner is shown as a plain comparison until it also wins on weeks the test never saw: 2026 from week 6. The bar was set before looking: no profit in at most 10% of redrawn seasons, at the consensus and at the real books, with at least 20 picks at each.
+
+## The paper bets
+
+`bets.json` puts $100 on every pick each stat's rule makes, proven or not, at the consensus price. A bet can change until kickoff, is locked then, and is graded from the box score. Totals come for the proven stats, for all bets and by stat, with the chance that the profit is luck. These lines are always taken before kickoff, which the past ones cannot all show, so this is the cleanest test here.
 
 ## Limits
+
+- Nearly all past final lines were collected after their game. They are closing lines: they sit about as close to the result as lines collected before kickoff. A few taken during play could still be among them. Only 53 judged tackle picks have a line collected before kickoff; they lost 6.7%, too few to say either way.
+- The three real books are tested together, not one by one.
 
 - The projections were built while looking at 2022-2026, so new games may go worse. The check covers the pick rules, not that.
 - Final lines only. Against lines collected earlier in the week of the same games, tackles made +8.1% (0.3 to 15.7) and rushing + receiving yards +4.8% (-5.9 to 15.5).

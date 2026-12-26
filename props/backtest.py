@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
 
-from matchup import data
+from matchup import data, teams
 
 from . import lines
 
@@ -21,16 +21,18 @@ CHOOSE, FIRST = (2023, 2024), 2023  # 2022's final lines are mixed with ones tak
 THRESHOLDS = (0, .02, .04, .06, .08, .10)  # expected profit a pick needs
 LAST = (2026, 5)  # the last season and week the rules were judged on; later weeks are for --check
 SURE = .10  # a check may show no profit in at most this part of the redrawn seasons, at the consensus and at the books; set before looking
+FEW = 20  # fewer picks than this say nothing
 ENOUGH = 40  # picks a threshold needs before it can be chosen
 
 
 def projections(last):
-    """Every player's line for each game, from models that saw only earlier seasons and finished weeks."""
+    """Every player's line and every team's points for each game, from models that saw only earlier seasons and finished weeks."""
     from matchup import pipeline, players
     need = sorted({p for s in lines.STATS.values() for p in lines.PARTS.get(s, {s: 1})})
-    b = pipeline.build(last).panel
+    w = pipeline.build(last)
+    b = w.panel
     out = b[["game_id", "season", "player_id", "played", *need]].join(pd.DataFrame({f"p_{s}": players.project(b, s, FIRST) for s in need}))
-    return out[out.season >= FIRST]
+    return out[out.season >= FIRST], w.teams[["game_id", "is_home_side", "points", "own_points", "opp_points", "opp_own_points"]]
 
 
 def grade(p, x):
@@ -41,6 +43,15 @@ def grade(p, x):
         rows.append(p[["game_id", "player_id", "played"]].assign(stat=s, result=sum(p[k].fillna(0) * n for k, n in parts.items()), ours=sum(p[f"p_{k}"] * n for k, n in parts.items())))
     d = x.merge(pd.concat(rows), on=["game_id", "player_id", "stat"])
     return d[d.played.eq(1) & d.ours.notna()].reset_index(drop=True)
+
+
+def grade_games(t, x):
+    """The same for the game's own lines: our points without the line, and the score."""
+    h = t[t.is_home_side.eq(1) & t.points.notna() & t.own_points.notna()]
+    ours = lines.game_numbers(h.own_points, h.opp_own_points, teams.win_prob(h.own_points - h.opp_own_points))
+    came = lines.game_numbers(h.points, h.opp_points, (np.sign(h.points - h.opp_points) + 1) / 2)  # a tie refunds a bet on the winner
+    d = pd.concat([pd.DataFrame(dict(game_id=h.game_id, stat=s, ours=ours[s], result=came[s])) for s in lines.GAME])
+    return x.merge(d, on=["game_id", "stat"]).reset_index(drop=True)
 
 
 def odds(p):
@@ -83,8 +94,8 @@ def summary(profit, game):
 
 def test_stat(d, books):
     early = d.season.isin(CHOOSE)
-    scale = (d.result - d.line)[early].abs().mean()
-    d = d.assign(gap=(d.ours - d.line) / scale)
+    scale = (d.result - d.base)[early].abs().mean()
+    d = d.assign(gap=(d.ours - d.base) / scale)
     a, b = d[early], d[~early]
     seen = []  # each early season picked by a fit on the other one
     for y in CHOOSE:
@@ -99,22 +110,22 @@ def test_stat(d, books):
     p = pick(b, w)
     k = p.expected > least
     profit, game = settle(b, p.side)[k], b.game_id[k]
-    leans = np.where(b.ours > b.line, "over", "under")
+    leans = np.where(b.ours > b.base, "over", "under")
     whole = b.result != b.line
     right = (settle(b, leans) > 0)[whole]
     lean = spread(right, b.game_id[whole])
-    miss_ours, miss_line = (b.result - b.ours).abs(), (b.result - b.line).abs()
+    miss_ours, miss_line = (b.result - b.ours).abs(), (b.result - b.base).abs()
     better = spread(miss_line - miss_ours, b.game_id)
     r = dict(chosen_on=len(a), lines=len(b), our_miss=miss_ours.mean(), line_miss=miss_line.mean(), closer=np.percentile(better, [5, 95]).tolist(),
              right=right.mean(), right_range=np.percentile(lean, [5, 95]).tolist(), lean_profit=settle(b, leans).mean(),
              scale=scale, weights=w.tolist(), least=least, early_profit=worth[least].mean() if len(worth[least]) else None, picks=int(k.sum()))
-    if k.sum() >= 20:
+    if k.sum() >= FEW:
         r.update(summary(profit, game), unders=float((p.side[k] == "under").mean()), blind_under=settle(b, np.full(len(b), "under")).mean())
         # the consensus is an average nobody offers, so the same rule must also win at each real book's own number and price
-        o = books[~books.season.isin(CHOOSE)].assign(gap=lambda x: (x.ours - x.line) / scale)
+        o = books[~books.season.isin(CHOOSE)].assign(gap=lambda x: (x.ours - x.base) / scale)
         q = pick(o, w)
         q = q[q.expected > least]
-        if len(q) >= 20:
+        if len(q) >= FEW:
             r["books"] = summary(settle(o.loc[q.index], q.side), o.game_id[q.index])
     return r, pd.DataFrame(dict(profit=profit, game_id=game))
 
@@ -141,11 +152,11 @@ def confirm(stats, d, books):
             continue
         got = []
         for x in (d[d.stat == s], books[books.stat == s]):
-            p = pick(x.assign(gap=(x.ours - x.line) / r["scale"]), r["weights"])
+            p = pick(x.assign(gap=(x.ours - x.base) / r["scale"]), r["weights"])
             p = p[p.expected > r["least"]]
-            got.append(summary(settle(x.loc[p.index], p.side), x.game_id[p.index]))
+            got.append(summary(settle(x.loc[p.index], p.side), x.game_id[p.index]) if len(p) >= FEW else dict(picks=len(p)))
         r["check"] = dict(got[0], books=got[1])
-        kept[s] = all(g["luck"] < SURE for g in got)
+        kept[s] = all(g.get("luck", 1) < SURE for g in got)
     return kept
 
 
@@ -159,15 +170,16 @@ def tidy(v):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument("--projections", type=Path, help="saved table: read if there, else written")
+    a.add_argument("--projections", type=Path, help="folder of saved tables: read if there, else written")
     a.add_argument("--check", action="store_true", help="play the winners on the weeks after the test, rules unchanged")
     a = a.parse_args()
     if a.projections and a.projections.exists():
-        p = pd.read_parquet(a.projections)
+        p, t = (pd.read_parquet(a.projections / f"{n}.parquet") for n in ("players", "teams"))
     else:
-        p = projections(LAST[0])
+        p, t = projections(LAST[0])
         if a.projections:
-            p.to_parquet(a.projections)
+            a.projections.mkdir(parents=True)
+            p.to_parquet(a.projections / "players.parquet"), t.to_parquet(a.projections / "teams.parquet")
     p = p[p.season >= FIRST]
     years = [LAST[0]] if a.check else range(FIRST, LAST[0] + 1)
     raw, games = pd.concat([lines.load(y) for y in years], ignore_index=True), data.games(years)
@@ -179,7 +191,10 @@ def main():
     def at(book):
         x = lines.match(lines.pair(raw, book), games, roster)
         return grade(p, x[lines.usable(x)])
-    d, books = at(lines.CONSENSUS), pd.concat([at(b) for b in lines.BOOKS], ignore_index=True)
+    x = lines.game_lines(games)
+    late = x.season.eq(LAST[0]) & x.week.gt(LAST[1])
+    g = grade_games(t, x[late if a.check else ~late])  # one set of game lines, at prices that were on offer, so it stands for the books too
+    d, books = pd.concat([at(lines.CONSENSUS), g], ignore_index=True), pd.concat([*(at(b) for b in lines.BOOKS), g], ignore_index=True)
     if a.check:
         r = json.loads(RECORD.read_text("utf8"))
         kept = confirm(r["stats"], d, books)
