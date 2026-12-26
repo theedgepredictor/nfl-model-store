@@ -6,13 +6,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import data, pipeline, players, teams
+from . import data, pipeline, players, ranges, teams
 from .features import DEF, OFF
 
-SHOW = {"QB": ["completions", "attempts", "passing_yards", "passing_tds", "passing_interceptions", "sacks_suffered", "carries", "rushing_yards", "rushing_tds"],
-        "RB": ["carries", "rushing_yards", "rushing_tds", "targets", "receptions", "receiving_yards", "receiving_tds"],
-        "WR": ["targets", "receptions", "receiving_yards", "receiving_tds"], "TE": ["targets", "receptions", "receiving_yards", "receiving_tds"],
-        "K": ["fg_made", "pat_made"], **{p: ["tackles", "def_sacks", "def_tackles_for_loss", "def_pass_defended", "def_interceptions"] for p in DEF}}
+SHOW = {"QB": ["completions", "attempts", "passing_yards", "passing_tds", "passing_interceptions", "sacks_suffered", "carries", "rushing_yards", "rushing_tds",
+               "passing_air_yards", "passing_first_downs", "rushing_first_downs"],
+        "RB": ["carries", "rushing_yards", "rushing_tds", "targets", "receptions", "receiving_yards", "receiving_tds",
+               "car_share", "tgt_share", "rushing_first_downs", "receiving_first_downs"],
+        **{p: ["targets", "receptions", "receiving_yards", "receiving_tds", "tgt_share", "receiving_air_yards", "receiving_first_downs"] for p in ("WR", "TE")},
+        "K": ["fg_made", "pat_made", "fg_att"],
+        **{p: ["tackles", "def_sacks", "def_tackles_for_loss", "def_pass_defended", "def_interceptions", "def_qb_hits"] for p in DEF}}
+DIGITS = {"tgt_share": 3, "car_share": 3, "pass_rate": 3, "third_down_rate": 3,
+          **dict.fromkeys(["passing_tds", "rushing_tds", "receiving_tds", "def_sacks", "def_tackles_for_loss", "def_pass_defended", "def_interceptions", "def_qb_hits", "passing_interceptions"], 2)}
 KEEP = {"QB": 1, "RB": 3, "WR": 5, "TE": 2, "OL": 5, "ED": 3, "DI": 3, "LB": 3, "CB": 3, "S": 3, "K": 1}
 # Who lines up across from whom. shortcut: by position and expected snaps, because no free source says which corner covers which receiver
 FACES = [("WR", 0, "CB", 0), ("WR", 1, "CB", 1), ("WR", 2, "CB", 2), ("TE", 0, "S", 0), ("RB", 0, "LB", 0), ("RB", 1, "LB", 1),
@@ -74,6 +79,7 @@ def week_json(w, season, week, table=None):
     club = data.read("teams_colors_logos").drop_duplicates("team_abbr").set_index("team_abbr")
     path = trend(w.weekly, season, week)
     rank = _unit_ranks(w.teams, season, week)
+    likely = ranges.saved()
     out = []
     for gid, two in t.groupby("game_id", sort=False):
         g = w.games[w.games.game_id == gid].iloc[0]
@@ -92,7 +98,8 @@ def week_json(w, season, week, table=None):
             gd[side] = dict(
                 code=r.team, name=club.team_name[r.team], nick=club.team_nick[r.team], color=club.team_color[r.team], color2=club.team_color2[r.team], coach=r.coach,
                 own_points=_n(r.own_points), points=_n(r.p_points), own_win=_n(teams.win_prob(m), 3), win=_n(teams.win_prob(lm), 3),
-                stats={s: _n(getattr(r, f"p_{s}")) for s in teams.STATS[1:]},
+                stats={s: _n(getattr(r, f"p_{s}"), 3 if s.endswith("rate") else 1) for s in teams.STATS[1:]},
+                range=ranges.team_fields(likely, {s: getattr(r, f"p_{s}") for s in teams.STATS}),
                 why={k: _n(y[k] - o[k], 2) for k in why.columns if k != "is_home_side"},
                 units=rank.loc[r.team].astype(int).to_dict(),
                 situation=dict(miles=round(r.miles), rest=int(r.rest), playoff_odds=_n(r.playoff_odds, 2), imp_playoff=_n(r.imp_playoff, 2), imp_first=_n(r.imp_first, 2),
@@ -106,8 +113,11 @@ def week_json(w, season, week, table=None):
                 dp = dp.sort_values("exp_snap" if p not in ("WR", "RB", "TE") else {"WR": "targets", "TE": "targets", "RB": "carries"}[p], ascending=False).head(n)
                 sq[p] = [dict(id=q.player_id, name=names.get(q.player_id, "?"), pos=p, rating=_n(q.rating, 0), path=path.get(q.player_id, []), snap=_n(q.exp_snap, 2),
                               status=q.report_status if isinstance(q.report_status, str) else "",
-                              **{s: _n(getattr(q, s), 2 if s.endswith(("tds", "sacks", "defended", "interceptions", "loss")) else 1) for s in SHOW.get(p, [])}) for q in dp.itertuples()]
+                              **{s: _n(getattr(q, s), DIGITS.get(s, 1)) for s in SHOW.get(p, [])},
+                              **ranges.player_fields(likely, p, q.hurt, {s: getattr(q, s) for s in SHOW.get(p, [])})) for q in dp.itertuples()]
             gd[side]["players"] = roster[side] = sq
+        home = two[two.is_home_side == 1].iloc[0]
+        gd["range"] = ranges.game_fields(likely, home.p_points, home.opp_p_points)
         gd["faces"] = [dict(off=a, **f) for a, b in (("home", "away"), ("away", "home")) for f in _faces(roster[a], roster[b])]
         out.append(gd)
     return out

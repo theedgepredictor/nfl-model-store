@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-from . import context, data, features, players, ratings, teams
+from . import context, data, features, passing, players, ratings, receiving, rushing, teams
 
 
 @dataclass
@@ -44,29 +44,34 @@ def build(last_season, inactives=False, line=True, log=print):
     log("team picture")
     st = data.read_seasons("stats_team_week", seasons)
     st["team"] = data.fix_team(st.team)
+    st = st.merge(pbp[["game_id", "team"] + [c for c in teams.STATS if c in pbp]], on=["game_id", "team"], how="left")
     news = context.news(tg)
     u = features.units(b)
     u = u.merge(features.quarterback_gap(u, b, tg), on=["game_id", "team"], how="left")
     f = teams.frame(g, tg, st, u, features.team_form(tg, pbp), context.importance(g, elo), context.travel(tg),
                     context.weather(g), context.coaching(tg, pbp), elo, news)
+    f = teams.own_form(f, tg)
     f, b = project_teams(f, b, line)
+    log("roles")
+    b["ypc"] = passing.pulled_rate(b, "rushing_yards", "carries", 250)
+    b = rushing.add(receiving.add(passing.add(b), data.id_map()), rushing.roles(seasons))
     return World(g, tg, before, weekly, b, f, news)
 
 
 def project_teams(f, b, use_line=True, first=2015):
     """Points and team stats two ways (`own_`: without the betting line, `p_`: with it where there is one), then hand them to the players."""
-    own, line = teams.columns(teams.DROPPED), teams.columns(teams.DROPPED, market=True)
     new = {}
     for s in teams.STATS:
-        o = teams.walk(f, s, own, first=first)
+        o = teams.project(f, s, first=first)
         new[f"own_{s}"] = o
-        new[f"p_{s}"] = teams.walk(f, s, line, first=first).fillna(o)
+        new[f"p_{s}"] = teams.project(f, s, True, first).fillna(o)
     # nothing tested here beats the line for points, so the line is used as it stands
     new["p_points"] = f.mkt_points.fillna(new["own_points"])
     f = pd.concat([f, pd.DataFrame(new)], axis=1)
     opp = f[["game_id", "team", "own_points", "p_points"]].rename(columns={"team": "opp", "own_points": "opp_own_points", "p_points": "opp_p_points"})
     f = f.merge(opp, on=["game_id", "opp"])
     k = "p" if use_line else "own"
+    f[f"{k}_tackles"] = players.team_tackles(f, b, k)
     b = players.join_team(b[b.season >= first], f, *((f.p_points, f.opp_p_points) if use_line else (f.own_points, f.opp_own_points)),
                           {s: f[f"{k}_{s}"] for s in set(players.TEAM_TOTAL.values())})
     return f, b
