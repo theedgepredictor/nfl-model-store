@@ -117,6 +117,14 @@ def has_snaps(d):
     return d.snap.gt(0).groupby(d.game_id).transform("sum") >= 20
 
 
+def on_special_teams(d, season):
+    """Mark as played anyone the counts show on special teams. The projections only keep offense and defense snaps."""
+    s = data.read_seasons("snap_counts", [season], ["game_id", "pfr_player_id", "st_snaps"])
+    ids = data.id_map().dropna(subset=["pfr_id"]).drop_duplicates("pfr_id").set_index("pfr_id").gsis_id
+    on = set(zip(s.game_id[s.st_snaps > 0], s.pfr_player_id[s.st_snaps > 0].map(ids)))
+    return d.assign(played=d.played.where([x not in on for x in zip(d.game_id, d.player_id)], 1.))
+
+
 def lineup(players, hurt):
     """Expected regulars who did not play as expected, and why the data says so.
 
@@ -142,6 +150,6 @@ def season(y, players):
     p = plays(y)
     d = players[(players.season == y)].copy()
     d["snap"] = d.snap.fillna(0)
-    d = d[has_snaps(d)]
+    d = on_special_teams(d[has_snaps(d)], y)
     away = lineup(d, hurt_plays(p, y))
     return points_from(p).join(shape(p)).join(big_play(p)).assign(season=y).reset_index(), script(p).assign(season=y), away.assign(season=y)

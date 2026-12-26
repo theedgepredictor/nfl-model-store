@@ -97,3 +97,10 @@ def test_a_saved_file_decides_who_was_expected(monkeypatch):
     pl = pd.DataFrame(dict(game_id=["g", "g", "g", "g", "old"], player_id=["a", "b", "q", "r", "a"], pos=["OL", "OL", "QB", "QB", "OL"], exp_snap=[.2, .9, .1, .9, .4], qb1=[0., 0., 0., 1., 0.]))
     out = tables.with_saved_snaps(pl)
     assert out.exp_snap.tolist() == [.98, 0, .95, 0, .4] and out.qb1.tolist() == [0, 0, 1, 0, 0]
+
+
+def test_a_special_teams_snap_counts_as_playing(monkeypatch):
+    monkeypatch.setattr(facts.data, "read_seasons", lambda *a: pd.DataFrame(dict(game_id=["g", "g"], pfr_player_id=["A1", "B1"], st_snaps=[11, 0])))
+    monkeypatch.setattr(facts.data, "id_map", lambda: pd.DataFrame(dict(pfr_id=["A1", "B1"], gsis_id=["a", "b"])))
+    out = facts.on_special_teams(pd.DataFrame(dict(game_id="g", player_id=["a", "b"], played=[0., 0.])), 2026)
+    assert out.played.tolist() == [1, 0]

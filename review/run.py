@@ -124,7 +124,11 @@ def main():
     tm, pl = pd.read_parquet(tables.CACHE / "teams.parquet"), None
     stats = sorted({s for v in SHOW.values() for s in v})
     cols = ["game_id", "season", "week", "team", "player_id", "pos", "played", "snap", "exp_snap", "qb1", "report_status", "report_primary_injury"] + stats + [f"p_{s}" for s in stats]
-    pl = pd.read_parquet(tables.CACHE / "players.parquet", columns=cols, filters=[("season", ">=", a.season - 6), ("season", "<=", a.season), ("exp_snap", ">", .08)])
+    keep = [[("season", ">=", a.season - 6), ("season", "<=", a.season), ("exp_snap", ">", .08)]]
+    saved = list(tables.saved_games())
+    if saved:  # the file saved before kickoff decides who was expected, whatever the rebuilt share says
+        keep.append([("season", "==", a.season), ("game_id", "in", saved)])
+    pl = pd.read_parquet(tables.CACHE / "players.parquet", columns=cols, filters=keep)
     pl = pl[pl.pos.isin(list(SHOW))].reset_index(drop=True)
     done = review(a.season, tm, pl, tables.read_facts(range(tables.FIRST, a.season + 1)))
     OUT.mkdir(parents=True, exist_ok=True)

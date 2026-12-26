@@ -58,8 +58,10 @@ def reason(r, away, script):
     a = 0 if pd.isna(a) else a
     if getattr(r, f"low_{main}") <= a <= getattr(r, f"high_{main}") or pd.isna(getattr(r, f"low_{main}")):
         return None, None
+    if not r.snap > 0 and a > 0:
+        return "variance", "His snap count is missing, so the cause can't be checked."
     if not r.snap > 0 and r.played == 1:
-        return ("playing time", "The snap counts give him no plays on offense or defense.") if a < p else ("variance", "His snap count is missing, so the cause can't be checked.")
+        return "playing time", "The snap counts give him no plays on offense or defense."
     if not r.snap > 0:
         q = isinstance(r.report_status, str) and r.report_status
         return "did not play", f"Never played. {'He was listed as ' + q.lower() + '.' if q else 'He was not on the injury report as doubtful or out.'}"
