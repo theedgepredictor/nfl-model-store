@@ -165,3 +165,7 @@ mlflow_data
 mlruns
 # matchup projections download cache
 data/matchup_cache/
+
+# published ratings used as a private yardstick, and saved picks
+data/published_ratings/
+data/playvalue_picks/
