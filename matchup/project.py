@@ -92,7 +92,6 @@ def week_json(w, season, week, table=None):
     club = data.read("teams_colors_logos").drop_duplicates("team_abbr").set_index("team_abbr")
     path = trend(w.weekly, season, week)
     rank = _unit_ranks(w.teams, season, week)
-    allows = defense_allows(w.panel, season, week)
     out = []
     for gid, two in t.groupby("game_id", sort=False):
         g = w.games[w.games.game_id == gid].iloc[0]
