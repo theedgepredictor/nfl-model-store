@@ -4,7 +4,7 @@ from pathlib import Path
 
 import build_catalog as b
 
-SOURCES = [dict(id="x", name="X", kind="original", licence_or_terms="CC BY 4.0", credit_line="X")]
+SOURCES = [dict(id="x", name="X", kind="original", credit_line="X")]
 ROW = dict.fromkeys(b.COLS, "a") | {"family": "passing", "known_before_kickoff": "yes", "use_status": "used", "evidence_level": "guess",
                                     "test_priority": "low", "source_ids": "x"}
 

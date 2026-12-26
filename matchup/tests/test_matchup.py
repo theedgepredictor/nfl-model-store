@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from matchup import context, data, features, players, ratings, teams
+from matchup import context, data, features, importance, players, ratings, teams
 from matchup.project import SHOW
 
 
@@ -185,3 +185,8 @@ def test_players_move_halfway_to_the_team_total():
     old = d.game_id.eq("old")
     p = players.toward_team(d, "carries", old, ~old, pd.Series([12.0, 6.0], d.index[~old]))
     assert np.allclose(p, [15, 7.5])  # usual part is 18 of 20, so 27 of 30: halfway from 18 to 27
+
+
+def test_every_model_column_has_a_plain_name():
+    cols = set(teams.columns((), market=True)) | set(features.SNAP_X) | {c for s in players.STATS for c in players.cols(s)}
+    assert not sorted(c for c in cols if "_" in importance.label(c))

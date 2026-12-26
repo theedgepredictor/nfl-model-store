@@ -1,7 +1,7 @@
 """Check the metric catalog and write its summary: python research/metrics/build_catalog.py [parts_dir]
 
 With a folder of part files, first join them into catalog.csv. Every source a metric names must be in sources.csv, with its
-licence and credit line. Standard library only.
+credit line. Standard library only.
 """
 import csv
 import sys
@@ -29,7 +29,7 @@ def load(path):
 
 
 def problems(rows, sources):
-    bad = [f"source {s['id']}: no {c}" for s in sources for c in ("name", "kind", "licence_or_terms", "credit_line") if not s[c]]
+    bad = [f"source {s['id']}: no {c}" for s in sources for c in ("name", "kind", "credit_line") if not s[c]]
     known = {s["id"] for s in sources}
     for i, r in enumerate(rows, 2):
         name = r.get("metric")

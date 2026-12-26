@@ -6,13 +6,13 @@ A catalog of 720 metrics from [nflverse](https://github.com/nflverse), public mo
 nflverse data sets ─┐
 public models ──────┼─> catalog.csv ─> ranked tests (below) ─> held-out check ─> keep, or log as tried
 published studies ──┘        │
-                             └─ source_ids ─> sources.csv (credit, licence, link)
+                             └─ source_ids ─> sources.csv (credit, link)
 ```
 
 | File | What it holds |
 | --- | --- |
 | [catalog.csv](catalog.csv) | One row per metric: meaning, source, how it is worked out, first season, whether it is known before kickoff, what it helps, whether we use it, evidence, test idea |
-| [sources.csv](sources.csv) | One row per source: who made it, where it was collected from, licence or terms, credit line, links, what we use it for |
+| [sources.csv](sources.csv) | One row per source: who made it, where it was collected from, credit line, links, what we use it for |
 | [summary.md](summary.md) | Counts by family, evidence and priority |
 
 ## What to test first
@@ -80,32 +80,16 @@ Also skip: cornerback against receiver matchups (no free source says who covers 
 
 ## Public models worth knowing
 
-| Project | Licence | Use |
-| --- | --- | --- |
-| [nflfastR](https://github.com/nflverse/nflfastR), [fastrmodels](https://github.com/nflverse/fastrmodels) | MIT | Source of play values; its field goal model is unused here |
-| [nfl4th](https://github.com/nflverse/nfl4th) | MIT | Fourth-down choices in game reviews |
-| [nflseedR](https://github.com/nflverse/nflseedR) | MIT | Tiebreakers and season simulation |
-| [ffopportunity](https://github.com/ffverse/ffopportunity) | GPL-3.0 code, CC BY-SA 4.0 data | Test 1 |
-| [nfelo](https://github.com/greerreNFL/nfelo) | Own licence: outputs may be republished, code may not be run or changed | Comparison only |
-| [nfelosrs](https://github.com/greerreNFL/nfelosrs) and the author's other projects | None stated | Ideas only (test 8) |
-| [NFL_public](https://github.com/samhoppen/NFL_public) | None stated | Has play-callers by game, but we can't reuse the file (test 9) |
-| [NFL-Tendencies](https://github.com/zcalvert29/NFL-Tendencies) | MIT app code | Ideas for play-caller habits |
-
-## Licences to settle before publishing
-
-This is a reading of the terms, not legal advice. The exact wording and links are in [sources.csv](sources.csv).
-
-| Source | In use? | Concern |
-| --- | --- | --- |
-| Madden ratings (EA) | Yes, as a starting rating | Personal, noncommercial use only, no extraction |
-| Pro Football Reference | Yes, snaps and defense, through nflverse | Asks people not to build sites from scraped data |
-| ESPN | Comparison only | Personal, noncommercial use |
-| Next Gen Stats (NFL) | Loaded, not in the model | Personal, noncommercial use |
-| FantasyPros ranks | Loadable | One personal copy |
-| FTN charting, participation, expected opportunity | No | CC BY-SA 4.0. Numbers we publish from them may have to carry the same licence |
-| Open-Meteo | Yes | The free service is noncommercial |
-
-nflverse's CC BY 4.0 covers its own release. It does not settle the rights of the companies the data came from.
+| Project | Use |
+| --- | --- |
+| [nflfastR](https://github.com/nflverse/nflfastR), [fastrmodels](https://github.com/nflverse/fastrmodels) | Source of play values; its field goal model is unused here |
+| [nfl4th](https://github.com/nflverse/nfl4th) | Fourth-down choices in game reviews |
+| [nflseedR](https://github.com/nflverse/nflseedR) | Tiebreakers and season simulation |
+| [ffopportunity](https://github.com/ffverse/ffopportunity) | Test 1 |
+| [nfelo](https://github.com/greerreNFL/nfelo) | Comparison only |
+| [nfelosrs](https://github.com/greerreNFL/nfelosrs) and the author's other projects | Ideas only (test 8) |
+| [NFL_public](https://github.com/samhoppen/NFL_public) | Has play-callers by game (test 9) |
+| [NFL-Tendencies](https://github.com/zcalvert29/NFL-Tendencies) | Ideas for play-caller habits |
 
 ## How far to trust this
 
