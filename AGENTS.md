@@ -5,7 +5,7 @@ Trains NFL models and saves their predictions, matchup projections and player ra
 ## Where things live
 
 - `matchup/`: weekly projections and player ratings; `matchup/README.md` holds the method, results and limits.
-- `season/`: season simulation; `review/`: why finished games missed their projections; `playvalue/`: team ratings from single plays; `webdata/`: the website's data files. The first three have their own README.
+- `season/`: season simulation; `review/`: why finished games missed their projections; `playvalue/`: team ratings from single plays; `props/`: our numbers against player prop lines; `webdata/`: the website's data files. All but `webdata/` have their own README.
 - `research/metrics/`: catalog of metrics and what to test next, if present.
 - `docs/`: the models and their KPIs, if present.
 - `ratings_runner.py`: saves player ratings to `data/ratings/`.
@@ -26,7 +26,8 @@ python ratings_runner.py            # --rebuild replaces saved rows
 python -m season.project --season 2026 --refresh
 python -m review.run --season 2026    # needs review.tables first (heavy)
 python -m webdata --season 2026 --week 16 --out <folder>
-python -m pytest matchup/tests playvalue/tests review/tests season/tests webdata/tests
+python -m props.publish --site <folder>   # after webdata
+python -m pytest matchup/tests playvalue/tests props/tests review/tests season/tests webdata/tests
 
 pip install -r requirements.txt     # for src/
 python model_runner.py              # see README: does not match the current feature store
@@ -46,6 +47,7 @@ Do not hand edit generated files:
 | `data/predictions/`, `data/*_report/` | `model_runner.py` |
 | `src/experiments/*/*/model.pkl`, `config.json` | the trainer (`src/modeling/training/trainer.py`) |
 | `matchup/rating_params.json` | `matchup.ratings.fit` |
+| `props/record.json` | `props.backtest` |
 
 - A game that has kicked off keeps its saved projection, and a week that has started keeps its saved ratings. Keep it that way.
 - `data/ratings/README.md` is hand written.
