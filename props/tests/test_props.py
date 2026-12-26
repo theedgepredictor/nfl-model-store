@@ -122,3 +122,31 @@ def test_game_lines_are_published_and_bet():
     assert [q["stat"] for q in p["games"]["g1"]] == ["spread", "winner"]
     b = publish.grade(publish.place(w, p, None, NOW), dict(games={"g1": lines.game_numbers(20, 17, 1.)}, stats={}, counted=set(), played=set()))
     assert b[0]["profit"] == -100
+
+
+def test_a_locked_bet_stays_when_its_game_is_moved_later():
+    x = lines.match(lines.pair(pd.DataFrame(raw(pid="p1"))), GAMES, ROSTER)
+    old = publish.ledger(2026, publish.grade(publish.place(site(), publish.build(site(), x, record(False), None, NOW), None, NOW), dict(games={}, stats={}, counted=set(), played=set())))
+    later, moved = NOW + pd.Timedelta(days=1), site()
+    moved["games"][0]["kickoff"] = "2026-12-29T19:00:00"
+    fresh = publish.build(moved, x.assign(line=70.5, base=70.5, updated=later), record(False), None, later)
+    assert fresh["games"]["g1"][0]["rule"]
+    for props in (fresh, dict(games={})):
+        assert [b["line"] for b in publish.place(moved, props, old, later)] == [60.5]
+
+
+def test_no_bet_where_the_news_is_ahead_of_our_numbers():
+    x = lines.match(lines.pair(pd.DataFrame(raw(pid="p1") + raw("8", "j.love", "p3"))), GAMES, ROSTER)
+    w = site()
+    w["games"][0]["status"] = "upcoming"
+    w["games"][0]["home"]["players"]["RB"] = [dict(id="p9", name="Lead Back", snap=.6), dict(id="p8", name="Deep Reserve", snap=.05)]
+    def rule(out):
+        p = publish.build(w, x, record(True), None, NOW)
+        publish.hold(w, p, out)
+        return p["games"]["g1"][0]["rule"]
+    assert [rule(o) for o in (set(), {"p8"}, {"p9"}, {"p1"})] == ["over", "over", None, None]
+
+
+def test_an_edge_needs_the_whole_check():
+    x = lines.match(lines.pair(pd.DataFrame(raw(pid="p1"))), GAMES, ROSTER)
+    assert [publish.build(site(), x, record(True, (2026, 6, w)), None, NOW)["games"]["g1"][0]["pick"] for w in (14, 15)] == [None, "over"]

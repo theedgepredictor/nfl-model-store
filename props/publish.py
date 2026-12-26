@@ -5,6 +5,8 @@ props.json: every line beside our number. bets.json: $100 on each pick the rules
 """
 import argparse
 import json
+import re
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +19,9 @@ from . import backtest, lines
 FRESH = pd.Timedelta(days=4)  # odds-data collects four days a week, at most three days apart; anything older has stopped updating
 RECORD = ["lines", "right", "lean_profit", "picks", "won", "profit", "profit_range", "luck", "check"]
 STAKE = 100
+THROUGH = 15  # the check covers a stat once it has reached this week
+NEWS = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/injuries"  # has the inactive lists 90 minutes before kickoff; nflverse gets them a day later
+ROLE = .2  # share of the snaps from which a player's absence changes his teammates' work
 
 
 def utc(kickoff):
@@ -31,6 +36,25 @@ def row(r, ours, past, **who):
     rule = str(best.side) if best.expected > past["least"] else None
     return dict(who, stat=r.stat, line=r.line, over=int(r.over), under=int(r.under), ours=round(float(ours), 3 if r.stat == "winner" else 2), gap=round(float(gap), 2),
                 updated=r.updated.tz_localize("UTC").isoformat(), rule=rule, pick=rule if past["edge"] else None)
+
+
+def ruled_out():
+    """Players listed as out right now."""
+    ids = data.read("players", ["gsis_id", "espn_id"]).dropna()
+    ids = dict(zip(ids.espn_id.astype(str).str.replace(r"\.0$", "", regex=True), ids.gsis_id))
+    with urllib.request.urlopen(NEWS, timeout=60) as r:
+        teams_ = json.load(r)["injuries"]
+    links = [i["athlete"]["links"][0]["href"] for t in teams_ for i in t["injuries"] if i["status"] == "Out" and i["athlete"].get("links")]
+    return {ids.get(m[1]) for m in (re.search(r"/id/(\d+)", u) for u in links) if m} - {None}
+
+
+def hold(week, props, out):
+    """No bet where the news is ahead of our numbers: on a player ruled out, on his team if our numbers still give him a role, or on that game's own lines."""
+    for g in week["games"]:
+        late = {g[s]["code"] for s in ("away", "home") for group in g[s]["players"].values() for p in group if p["id"] in out and (p.get("snap") or 0) >= ROLE}
+        for r in props["games"].get(g["id"], []) if g["status"] == "upcoming" else []:
+            if r.get("id") in out or r.get("team") in late or (late and "id" not in r):
+                r["rule"] = r["pick"] = None
 
 
 def rows(game, x, stats, now):
@@ -52,7 +76,7 @@ def rows(game, x, stats, now):
 def build(week, x, record, old, now):
     """A game that has started keeps the lines published before it did: later files can hold lines taken during play."""
     # a stat that won the test stays a plain comparison until it has also won on weeks the test never saw
-    proven = {s: dict(r, edge=r["edge"] and bool(record["checked"])) for s, r in record["stats"].items()}
+    proven = {s: dict(r, edge=r["edge"] and bool(record["checked"]) and record["checked"][-1] >= THROUGH) for s, r in record["stats"].items()}
     kept = old["games"] if old and (old["season"], old["week"]) == (week["season"], week["week"]) else {}
     games = {}
     for g in week["games"]:
@@ -70,24 +94,30 @@ def build(week, x, record, old, now):
 def place(week, props, old, now):
     """The bets so far. Started games keep theirs; the ones still to come are replaced with today's."""
     start = {g["id"]: g["kickoff"] for g in week["games"]}
-    kept = [dict(b, kickoff=start.get(b["game"], b["kickoff"])) for b in (old["bets"] if old and old["season"] == week["season"] else [])]
-    kept = [b for b in kept if pd.Timestamp(b["updated"]).tz_localize(None) < utc(b["kickoff"]) <= now]
+    kept = []
+    for b in old["bets"] if old and old["season"] == week["season"] else []:
+        k = b["kickoff"] if utc(b["kickoff"]) <= now else start.get(b["game"], b["kickoff"])  # once locked, a game moved to later does not reopen it
+        if pd.Timestamp(b["updated"]).tz_localize(None) < utc(k) <= now:
+            kept.append(dict(b, kickoff=k))
+    locked = {b["game"] for b in kept}
     new = [dict(game=g, week=week["week"], kickoff=start[g], id=r.get("id"), name=r.get("name"), team=r.get("team"), stat=r["stat"], side=r["rule"], line=r["line"],
                 over=r["over"], under=r["under"], ours=r["ours"], updated=r["updated"], edge=r["pick"] is not None)
-           for g, rs in props["games"].items() if utc(start[g]) > now for r in rs if r["rule"]]
+           for g, rs in props["games"].items() if g not in locked and utc(start[g]) > now for r in rs if r["rule"]]
     return kept + new
 
 
 def results(season):
-    """What each player and game came to. `sat`: a finished game's players who took no snap; until the snap counts are in, nobody is known to have sat."""
+    """What each player and game came to. Until a game's snap counts are in (`counted`), nobody is known to have sat."""
     s = data.player_stats([season])
     s["tackles"] = s.def_tackles_solo + s.def_tackles_with_assist.fillna(0) + s.def_tackle_assists  # as in matchup.features
-    snaps = data.snaps([season])
+    snaps = data.read_seasons("snap_counts", [season])  # data.snaps leaves out special teams, where kickers play
+    snaps["player_id"] = snaps.pfr_player_id.map(data.id_map().dropna(subset=["pfr_id"]).drop_duplicates("pfr_id").set_index("pfr_id").gsis_id)
+    on = snaps[snaps.player_id.notna() & (snaps[["offense_snaps", "defense_snaps", "st_snaps"]].sum(axis=1) > 0)]
     g = data.games([season]).dropna(subset=["home_score", "away_score"])
     whole = {r.game_id: lines.game_numbers(r.home_score, r.away_score, (np.sign(r.home_score - r.away_score) + 1) / 2) for r in g.itertuples()}
     s = s[s.game_id.isin(whole)]
     return dict(games=whole, stats=s.drop_duplicates(["game_id", "player_id"]).set_index(["game_id", "player_id"]).fillna(0).to_dict("index"),
-                counted=set(snaps.game_id) & set(s.game_id), played=set(zip(*(snaps[(snaps.offense_snaps > 0) | (snaps.defense_snaps > 0)][c] for c in ("game_id", "player_id")))))
+                counted=set(snaps.game_id) & set(s.game_id), played=set(zip(on.game_id, on.player_id)))
 
 
 def outcome(b, r):
@@ -143,6 +173,12 @@ def main():
     # the schedule was downloaded moments ago by webdata, and gives its lines no time of their own
     x = pd.concat([x[lines.usable(x)], lines.game_lines(games[games.week.eq(week["week"])]).assign(updated=now)], ignore_index=True)
     props = build(week, x, record, old["props"], now)
+    try:
+        hold(week, props, ruled_out())
+    except (OSError, ValueError, KeyError) as e:  # without the news no bet is safe to make; the lines still show
+        print(f"::warning::no injury news, so no new bets: {e!r}")
+        for r in (r for g in week["games"] if utc(g["kickoff"]) > now for r in props["games"].get(g["id"], [])):
+            r["rule"] = r["pick"] = None
     bets = ledger(season, grade(place(week, props, old["bets"], now), results(season)))
     for name, d in (("props", props), ("bets", bets)):
         (site / f"{name}.json").write_text(json.dumps(d, ensure_ascii=False, allow_nan=False), "utf8")
