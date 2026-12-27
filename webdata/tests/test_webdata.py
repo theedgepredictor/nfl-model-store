@@ -205,6 +205,16 @@ def test_every_metric_is_listed_with_a_kind(site):
     assert not {"points", "win"} & set(listed)  # they mix in the betting line, so no page lists them
 
 
+def test_how_sure_a_projection_is_stays_in_the_files_but_is_not_a_metric(site):
+    fresh = predictions(site.games)
+    spread = dict(range={"targets": [1.0, 9.0]}, any={"receiving_tds": .4}, swing={"big": .1})
+    for g in fresh:
+        g["home"]["players"]["WR"][0].update(spread)
+    site.run(fresh=fresh)
+    assert not set(spread) & {m["key"] for m in site.read("metrics.json")}
+    assert spread.items() <= site.player("WR")["projection"].items()
+
+
 def _two_passers(fresh, t):
     fresh[0]["home"]["players"]["QB"] *= 2
 
