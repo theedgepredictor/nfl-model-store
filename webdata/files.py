@@ -184,7 +184,7 @@ def check(week, teams_, listed):
         kinds(g["id"], list(g["weather"]) + ["spread_home", "total"], "context")
         for s in ("home", "away"):
             kinds(g["id"], g[s]["situation"], "context")
-            kinds(g["id"], [k for k in g[s]["stats"]] + [k for rows in g[s]["players"].values() for p in rows for k in p if k not in metrics.BASE], "projected")
+            kinds(g["id"], [k for k in g[s]["stats"]] + [k for rows in g[s]["players"].values() for p in rows for k in p if k not in metrics.BASE + metrics.SPREAD], "projected")
             if g["made"] and None in (g[s]["own_points"], g[s]["own_win"]):
                 bad.append(f"{g['id']}: no projected score for {g[s]['code']}")
     for code, f in teams_.items():
@@ -201,7 +201,7 @@ def check(week, teams_, listed):
         kinds(code, f["form"], "form")
         for p in f["players"]:
             kinds(f"{code} {p['id']}", p["form"], "form")
-            kinds(f"{code} {p['id']}", list(p["projection"]) + list(p["season"]["averages"]) + [k for r in p["last3"] for k in r["stats"]], "projected")
+            kinds(f"{code} {p['id']}", [k for k in p["projection"] if k not in metrics.SPREAD] + list(p["season"]["averages"]) + [k for r in p["last3"] for k in r["stats"]], "projected")
     if bad:
         raise CheckFailed("nothing was written:\n" + "\n".join(bad))
 

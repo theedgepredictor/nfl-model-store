@@ -45,6 +45,7 @@ CONTEXT = {"spread_home": ("Betting line, home side", "points"), "total": ("Bett
            "pass_lean": ("Coach's pass lean, against average", "percentage points"), "go": ("Goes for it on fourth down, against average", "%"), "tempo": ("Seconds per play, against average", "seconds"),
            "streak": ("Recent margin against the line", "points"), "news_tone": ("News tone", "")}
 BASE = ("id", "name", "pos", "rating", "path", "snap", "status")  # player fields that are not projected stats
+SPREAD = ("range", "any", "swing")  # how sure a projection is, keyed by stat: not numbers to list on their own
 
 
 def _metric(key, name, unit, kind, source, better, positions, **more):
@@ -63,7 +64,7 @@ def listing(week):
     for side in (g[s] for g in week["games"] for s in ("home", "away")):
         for pos, keys in [("TEAM", side["stats"])] + [(p, k) for p, rows in side["players"].items() for k in rows]:
             for k in keys:
-                if k not in BASE and pos not in where.setdefault(k, []):
+                if k not in BASE + SPREAD and pos not in where.setdefault(k, []):
                     where[k].append(pos)
     out = [_metric("own_points", "Points", "points", "projected", "model", "higher", []), _metric("own_win", "Win chance", "", "projected", "model", "higher", []),
            _metric("snap", "Expected share of snaps", "", "projected", "model", "higher", [])]
