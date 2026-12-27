@@ -1,0 +1,24 @@
+name: player ratings
+on:
+  schedule:
+    - cron: "0 15 * * *"  # late morning US Eastern
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ratings:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r matchup/requirements.txt
+      - run: python ratings_runner.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ratings
+          git diff --cached --quiet || git commit -m "Update player ratings"
+          git push
