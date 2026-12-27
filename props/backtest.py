@@ -20,6 +20,7 @@ RECORD = Path(__file__).parent / "record.json"
 CHOOSE, FIRST = (2023, 2024), 2023  # 2022's final lines are mixed with ones taken during games
 THRESHOLDS = (0, .02, .04, .06, .08, .10)  # expected profit a pick needs
 LAST = (2026, 5)  # the last season and week the rules were judged on; later weeks are for --check
+THROUGH = 15  # the last week of --check: the last one with every result when it was run
 SURE = .10  # a check may show no profit in at most this part of the redrawn seasons, at the consensus and at the books; set before looking
 FEW = 20  # fewer picks than this say nothing
 ENOUGH = 40  # picks a threshold needs before it can be chosen
@@ -184,7 +185,7 @@ def main():
     years = [LAST[0]] if a.check else range(FIRST, LAST[0] + 1)
     raw, games = pd.concat([lines.load(y) for y in years], ignore_index=True), data.games(years)
     late = raw.season.eq(LAST[0]) & raw.week.gt(LAST[1])
-    raw = raw[late if a.check else ~late]
+    raw = raw[late & raw.week.le(THROUGH) if a.check else ~late]
     roster = data.read_seasons("roster_weekly", years).rename(columns={"gsis_id": "player_id"})
     roster["team"] = data.fix_team(roster.team)
 
@@ -193,7 +194,7 @@ def main():
         return grade(p, x[lines.usable(x)])
     x = lines.game_lines(games)
     late = x.season.eq(LAST[0]) & x.week.gt(LAST[1])
-    g = grade_games(t, x[late if a.check else ~late])  # one set of game lines, at prices that were on offer, so it stands for the books too
+    g = grade_games(t, x[late & x.week.le(THROUGH) if a.check else ~late])  # one set of game lines, at prices that were on offer, so it stands for the books too
     d, books = pd.concat([at(lines.CONSENSUS), g], ignore_index=True), pd.concat([*(at(b) for b in lines.BOOKS), g], ignore_index=True)
     if a.check:
         r = json.loads(RECORD.read_text("utf8"))
