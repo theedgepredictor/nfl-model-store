@@ -24,10 +24,10 @@ def _ew(df, cols, by, halflife, suffix):
     return out.reindex(df.index).add_suffix(suffix)
 
 
-def panel(tg, stats, snaps, weekly, pri, inactives=False):
+def panel(tg, stats, snaps, weekly, pri, inactives=False, *, pregame_games=()):
     """Every rostered player for every team game, played or not, with usage history, health and rating.
 
-    With `inactives`, also use the list each team hands in 90 minutes before kickoff.
+    `pregame_games` scopes roster-confirmed inactives to selected upcoming games.
     """
     seasons = tg.season.unique()
     r = data.rosters(seasons)
@@ -71,6 +71,10 @@ def panel(tg, stats, snaps, weekly, pri, inactives=False):
     b["hurt"] = b.report_status.map({"Questionable": 1, "Doubtful": 2, "Out": 3}).fillna(0)
     if inactives:
         b.loc[b.status == "INA", "hurt"] = 3
+    if pregame_games:
+        inactive = b.game_id.isin(pregame_games) & b.status.eq("INA")
+        b.loc[inactive, "hurt"] = 3
+        b.loc[inactive, "report_status"] = "Inactive"
     b["practice"] = b.practice_status.fillna("").str[:3].map({"Ful": 1, "Lim": 2, "Did": 3}).fillna(0)
     b["rank"] = b["rank"].fillna(9)
 
@@ -112,7 +116,7 @@ def expected_snaps(b, first=2014):
     return b
 
 
-def pick_starters(b, tg, everywhere=False):
+def pick_starters(b, tg, everywhere=False, *, pregame_games=()):
     """Name one quarterback per team: the schedule's listed starter for games still to come, else the player most likely to play.
 
     Played games list who did start, which was not always known, so they use it only when `everywhere` is set.
@@ -121,11 +125,20 @@ def pick_starters(b, tg, everywhere=False):
     b = b.merge(t, on=["game_id", "team"], how="left")
     q = b.pos.eq("QB")
     named = q & b.listed & (b.player_id == b.actual_qb)
-    settled = named.groupby([b.game_id, b.team]).transform("any") & q
+    team = [b.game_id, b.team]
+    scoped = q & b.game_id.isin(pregame_games)
+    eligible = ~scoped | b.hurt.lt(3) if pregame_games else ~scoped
+    named &= eligible
+    if pregame_games:
+        needs_starter = scoped & eligible & ~named.groupby(team).transform("any")
+        best = b.exp_snap.where(needs_starter).groupby(team).rank(ascending=False, method="first").eq(1)
+        named |= best
+        b.loc[~eligible, "exp_snap"] = 0
+    settled = named.groupby(team).transform("any") & q & eligible
     b.loc[settled, "exp_snap"] = np.where(named[settled], .96, .04)
     b = b.drop(columns=["actual_qb", "listed"])
     top = b[q].groupby(["game_id", "team"]).exp_snap.transform("max")
-    b.loc[q, "qb1"] = (b.exp_snap[q] == top).astype(float)
+    b.loc[q, "qb1"] = ((b.exp_snap[q] == top) & eligible[q]).astype(float)
     return b
 
 
