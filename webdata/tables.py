@@ -1,10 +1,13 @@
 """The nflverse and Madden tables behind the history, form, injury and reserve parts of the files."""
+import os
 import urllib.error
 from dataclasses import dataclass, field
 
 import pandas as pd
 
 from matchup import data, project
+
+from . import lineup
 
 EXTRA = {"pfr_rush": "pfr_advstats/advstats_week_rush_{y}", "ngs_rush": "nextgen_stats/ngs_rushing", "ngs_rec": "nextgen_stats/ngs_receiving"}
 RESERVE = ["RES", "EXE", "SUS"]  # the same statuses the projections leave out
@@ -24,6 +27,9 @@ class Tables:
     efficiency: pd.DataFrame  # the model's team form, by team
     madden: pd.DataFrame | None = None
     form: dict = field(default_factory=dict)  # the other sources of form, each with `id` and `game_id`
+    depth: pd.DataFrame = field(default_factory=pd.DataFrame)
+    practice: pd.DataFrame = field(default_factory=pd.DataFrame)
+    practice_observed_at: pd.Timestamp | None = None
 
 
 def download(season, refresh=False):
@@ -51,11 +57,13 @@ def load(season, week, weekly=None, team_rows=None):
     """`weekly` and `team_rows` are the ratings and team table of a finished model run."""
     games = data.games([season])
     ids = data.id_map()
-    pfr = ids.dropna(subset=["pfr_id"]).drop_duplicates("pfr_id").set_index("pfr_id").gsis_id
+    pfr = ids.dropna(subset=["pfr_id"]).drop_duplicates("pfr_id", keep=False).set_index("pfr_id").gsis_id
     form = {}
     for key, name in (("pfr_rush", f"advstats_week_rush_{season}"), ("pfr_def", f"advstats_week_def_{season}")):
         d = _optional(name)
         if d is not None:
+            if key == "pfr_def" and "team" in d:
+                d = d.assign(team=data.fix_team(d.team))
             form[key] = d.assign(id=d.pfr_player_id.map(pfr)).dropna(subset=["id"])
     codes = pd.concat([games[["week", "game_id", c]].rename(columns={c: "team"}) for c in ("home_team", "away_team")])
     for key in ("ngs_rush", "ngs_rec"):
@@ -68,6 +76,13 @@ def load(season, week, weekly=None, team_rows=None):
     stats = data.player_stats([season])
     form["stats"] = stats.rename(columns={"player_id": "id"})
     i = data.injuries([season])
+    practice_file = data.DATA / f"injuries_{season}.parquet"
+    with practice_file.open("rb") as snapshot:
+        practice = pd.read_parquet(snapshot, columns=["week", "team", "gsis_id", "practice_status"])
+        observed = os.fstat(snapshot.fileno()).st_mtime
+    practice_observed_at = pd.Timestamp(observed, unit="s", tz="UTC")
+    practice = practice[(practice.week == week) & practice.gsis_id.notna()].rename(columns={"gsis_id": "player_id"})
+    practice["team"] = data.fix_team(practice.team)
     now = latest = None
     if weekly is not None:
         now = weekly[(weekly.season == season) & (weekly.week <= week)].sort_values("week").drop_duplicates("player_id", keep="last").set_index("player_id").rating
@@ -77,4 +92,5 @@ def load(season, week, weekly=None, team_rows=None):
         games=games, stats=stats, snaps=data.snaps([season]), roster=_roster(season, week), injuries=i[(i.week == week) & i.report_status.notna()],
         club=data.read("teams_colors_logos").drop_duplicates("team_abbr").set_index("team_abbr"), names=ids.set_index("gsis_id").display_name,
         rating=pd.Series(dtype=float) if now is None else now, units={} if now is None else project._unit_ranks(team_rows, season, week).astype(int).to_dict("index"),
-        efficiency=pd.DataFrame() if latest is None else latest, madden=_optional(f"madden_{season}"), form=form)
+        efficiency=pd.DataFrame() if latest is None else latest, madden=_optional(f"madden_{season}"), form=form,
+        depth=lineup.depth_source(_optional(f"depth_charts_{season}")), practice=practice, practice_observed_at=practice_observed_at)
