@@ -27,6 +27,21 @@ def depth_source(rows):
     return rows.assign(dt=pd.to_datetime(rows.dt, utc=True, errors="coerce", format="ISO8601"), team=data.fix_team(rows.team)).dropna(subset=["dt"])
 
 
+def espn_ids(roster):
+    """Map unambiguous rostered player IDs to ESPN IDs for injury observations."""
+    links = {}
+    columns = ["team", "player_id", "espn_id"]
+    if not set(columns) <= set(roster):
+        return links
+    rows = roster[columns].dropna().copy()
+    rows["espn_id"] = rows.espn_id.astype(str).str.replace(r"\.0$", "", regex=True)
+    rows = rows[rows.espn_id.str.fullmatch(r"[0-9]+")].drop_duplicates()
+    rows = rows[~rows.espn_id.duplicated(keep=False) & ~rows.player_id.duplicated(keep=False)]
+    for team, players in rows.groupby("team"):
+        links[team] = players.set_index("player_id").espn_id.to_dict()
+    return links
+
+
 def _active(roster):
     """Do not select either team when the weekly roster puts an ID on both."""
     eligible = roster.status.isin(["ACT", "INA"])

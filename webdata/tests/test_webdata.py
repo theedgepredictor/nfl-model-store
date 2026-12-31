@@ -398,3 +398,18 @@ def test_real_averages_equal_nflverse(real):
             if len(on_field) < len(club):
                 missed.add(p["pos"])
     assert seen == set(SHOW) and missed
+
+
+def test_roster_espn_ids_require_unique_team_and_player_links():
+    from webdata.lineup import espn_ids
+
+    roster = pd.DataFrame([
+        ("BAL", "unique", 11.0),
+        ("BAL", "dupe_espn", 12.0),
+        ("BAL", "dupe_espn", 14.0),
+        ("CIN", "other", 12.0),
+        ("BAL", "traded", 13.0),
+        ("CIN", "traded", 13.0),
+        ("CIN", "missing", None),
+    ], columns=["team", "player_id", "espn_id"])
+    assert espn_ids(roster) == {"BAL": {"unique": "11"}}

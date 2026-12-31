@@ -186,6 +186,7 @@ def team_files(games, fresh, t, season, week, made, now, inactives=False):
     empty = {k: None for k in metrics.POSITIONS if metrics.POSITIONS[k] == ["TEAM"]}
     out = {}
     slate_end = t.games.loc[t.games.week == week, "kickoff"].max()
+    source_ids = lineup.espn_ids(t.roster)
     for code in TEAMS:
         mine = next(((g, new, s, o) for g, new in zip(games, fresh) for s, o in (("home", "away"), ("away", "home")) if g[s]["code"] == code), None)
         reserve, results, squad, following = _reserve(t, code), _results(t, code, week), [], None
@@ -215,6 +216,10 @@ def team_files(games, fresh, t, season, week, made, now, inactives=False):
                 if numbers[row.player_id] is not None:
                     card["num"] = numbers[row.player_id]
                 backups.append(card)
+        for player in squad + backups + reserve:
+            espn_id = source_ids.get(code, {}).get(player["id"])
+            if espn_id is not None:
+                player["espn_id"] = espn_id
         club, regular = t.club.loc[code], Counter(r["result"] for r in results if not r["playoff"])
         model = {name: _num(t.efficiency[col].get(code), 3) if col in t.efficiency else None for col, (name, *_) in metrics.EFFICIENCY.items()}
         out[code] = dict(code=code, name=club.team_name, nick=club.team_nick, color=club.team_color, color2=club.team_color2,
