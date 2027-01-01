@@ -9,7 +9,7 @@ from matchup import data
 from matchup.context import TEAMS
 from matchup.project import SHOW, keep_started
 
-from . import metrics
+from . import lineup, metrics
 from .tables import RESERVE
 
 EMPTY = dict(own_points=None, points=None, own_win=None, win=None, stats={}, why={}, players={})
@@ -127,45 +127,106 @@ def _madden(t):
     return out
 
 
-def _player(p, projected, listed, t, history, form, madden):
+BOX_ACTUALS = {"def_targets": "tgt_allowed", "def_yards_allowed": "yds_allowed", "def_pressures": "pressures"}
+
+
+def _attach_box_actuals(history, source, finals):
+    if source is None or not {"id", "team", "game_id"} <= set(source):
+        return history
+    keys = ["id", "team", "game_id"]
+    cols = [c for c in BOX_ACTUALS if c in source]
+    values = source.loc[source.game_id.isin(finals), keys + cols].drop_duplicates()
+    values = values.drop_duplicates(keys, keep=False)
+    for col in cols:
+        values[col] = pd.to_numeric(values[col], errors="coerce").replace([float("inf"), float("-inf")], None)
+    return history.merge(values, on=keys, how="left", validate="one_to_one")
+
+
+def _box_actuals(history, position, cutoff):
+    if history is None or position not in {"ED", "DI", "LB", "CB", "S"} or pd.isna(cutoff):
+        return {}
+    eligible = history[history.kickoff < cutoff]
+    last3 = eligible.tail(3)
+    out = {}
+    for col, key in BOX_ACTUALS.items():
+        if col in eligible and eligible[col].notna().any():
+            vals = eligible[col].dropna()
+            recent = last3[col].dropna()
+            out[key] = dict(a=_num(vals.mean(), 3), l3=_num(recent.mean(), 3), p=None, range=None,
+                            games=len(vals), last3_games=len(recent))
+    return out
+
+
+def _player(p, projected, listed, history, form, madden, cutoff):
     stats = SHOW.get(p["pos"], [])
     h = history.get(p["id"])
     n = 0 if h is None else len(h)
     line = lambda r: {k: _num(getattr(r, k), 2) for k in stats}
-    return dict({k: p.get(k) for k in metrics.BASE}, snap=p["snap"] if projected else None, madden=madden.get(p["id"]),
+    card = dict({k: p.get(k) for k in metrics.BASE}, snap=p["snap"] if projected else None, madden=madden.get(p["id"]),
                 starter=None if p["pos"] != "QB" else "listed" if p["id"] == listed else "predicted",
                 projection={k: v for k, v in p.items() if k not in metrics.BASE} if projected else {},
                 season=dict(games=n, averages={k: _num(h[k].mean(), 3) for k in stats} if n else {}),
                 last3=[dict(week=int(r.week), opp=r.opp, stats=line(r)) for r in h.tail(3).itertuples()] if n else [],
                 form={k: v for k, v in form.get(p["id"], {}).items() if p["pos"] in metrics.POSITIONS[k]})
+    box = _box_actuals(h, p["pos"], cutoff)
+    if box:
+        card["box"] = box
+        card["box_source"] = "Pro Football Reference"
+    return card
 
 
-def team_files(games, fresh, t, season, week, made, inactives=False):
+def team_files(games, fresh, t, season, week, made, now, inactives=False):
     hist = played(t, week)
     form, madden = metrics.recent(hist, t.form), _madden(t)
-    history = dict(list(hist.groupby("id")))
     done = t.games[t.games.home_score.notna() & (t.games.week <= week)]
+    hist = _attach_box_actuals(hist, t.form.get("pfr_def"), done.loc[done.away_score.notna(), "game_id"])
+    history = dict(list(hist.groupby("id")))
     line = metrics.recent(pd.concat([done[["game_id", c]].rename(columns={c: "id"}) for c in ("home_team", "away_team")]).sort_index(kind="stable"), t.form, team=True)
     qb = {(g.game_id, c): i for g in t.games.itertuples() for c, i in ((g.home_team, g.home_qb_id), (g.away_team, g.away_qb_id))}
     empty = {k: None for k in metrics.POSITIONS if metrics.POSITIONS[k] == ["TEAM"]}
     out = {}
+    slate_end = t.games.loc[t.games.week == week, "kickoff"].max()
+    source_ids = lineup.espn_ids(t.roster)
     for code in TEAMS:
         mine = next(((g, new, s, o) for g, new in zip(games, fresh) for s, o in (("home", "away"), ("away", "home")) if g[s]["code"] == code), None)
         reserve, results, squad, following = _reserve(t, code), _results(t, code, week), [], None
+        kickoff = pd.Timestamp(mine[0]["kickoff"]) if mine else slate_end
+        cutoff = min(kickoff, now)
         if mine:
             g, new, side, other = mine
             off = {p["id"] for p in reserve}
             following = dict(game_id=g["id"], week=week, opp=g[other]["code"], home=side == "home", kickoff=g["kickoff"])
             # Without a saved prediction the expected players are still shown, but nothing is projected for them
-            squad = [_player(p, g["made"] is not None, qb.get((g["id"], code)), t, history, form, madden)
+            squad = [_player(p, g["made"] is not None, qb.get((g["id"], code)), history, form, madden, cutoff)
                      for rows in (g if g["made"] else new)[side]["players"].values() for p in rows if p["id"] not in off]
+        extras, backups = {}, []
+        if pd.notna(kickoff):
+            extras, roster = lineup.for_team(t, code, now, kickoff)
+            expected = {p["id"] for p in squad}
+            numbers = {p.player_id: _num(getattr(p, "jersey_number", None), 0) for p in roster.itertuples()}
+            for player in squad:
+                if numbers.get(player["id"]) is not None:
+                    player["num"] = numbers[player["id"]]
+            for row in roster[~roster.player_id.isin(expected)].itertuples():
+                player = _person(t, row, "Inactive" if row.status == "INA" else "")
+                if not isinstance(player["name"], str):
+                    player["name"] = row.full_name if isinstance(row.full_name, str) else row.player_id
+                card = _player(player, False, None, history, form, madden, cutoff)
+                card["starter"] = None
+                if numbers[row.player_id] is not None:
+                    card["num"] = numbers[row.player_id]
+                backups.append(card)
+        for player in squad + backups + reserve:
+            espn_id = source_ids.get(code, {}).get(player["id"])
+            if espn_id is not None:
+                player["espn_id"] = espn_id
         club, regular = t.club.loc[code], Counter(r["result"] for r in results if not r["playoff"])
         model = {name: _num(t.efficiency[col].get(code), 3) if col in t.efficiency else None for col, (name, *_) in metrics.EFFICIENCY.items()}
         out[code] = dict(code=code, name=club.team_name, nick=club.team_nick, color=club.team_color, color2=club.team_color2,
                          coach=g[side]["coach"] if mine else _coach(t, code, week), season=season, week=week, made=made,
                          record=dict(w=regular["W"], l=regular["L"], t=regular["T"]), results=results, next=following,
                          units=g[side]["units"] if mine else t.units.get(code, {}), form={**empty, **model, **line.get(code, {})},
-                         players=squad, injuries=_injuries(t, code, inactives), reserve=reserve)
+                         players=squad, lineup_players=backups, injuries=_injuries(t, code, inactives), reserve=reserve, **extras)
     return out
 
 
@@ -188,7 +249,9 @@ def check(week, teams_, listed):
             if g["made"] and None in (g[s]["own_points"], g[s]["own_win"]):
                 bad.append(f"{g['id']}: no projected score for {g[s]['code']}")
     for code, f in teams_.items():
-        ids = [p["id"] for p in f["players"]]
+        lineup_players = f.get("lineup_players", [])
+        players = f["players"] + lineup_players
+        ids = [p["id"] for p in players]
         both = set(ids) & {p["id"] for p in f["reserve"]}
         if both:
             bad.append(f"{code}: expected and on reserve: {sorted(both)}")
@@ -198,8 +261,15 @@ def check(week, teams_, listed):
             q = [p for p in f["players"] if p["pos"] == "QB"]
             if len(q) != 1:
                 bad.append(f"{code}: {len(q)} quarterbacks for {f['next']['game_id']}")
+        if any(p["projection"] or p["snap"] is not None for p in lineup_players):
+            bad.append(f"{code}: a lineup-only player has a projection")
+        depth = f.get("depth", {})
+        links = {p for side in lineup.SLOTS for slot in depth.get(side, {}).values() for p in slot}
+        links.update(f.get("practice", {}))
+        if not links <= set(ids):
+            bad.append(f"{code}: a lineup link is missing from the team file")
         kinds(code, f["form"], "form")
-        for p in f["players"]:
+        for p in players:
             kinds(f"{code} {p['id']}", p["form"], "form")
             kinds(f"{code} {p['id']}", [k for k in p["projection"] if k not in metrics.SPREAD] + list(p["season"]["averages"]) + [k for r in p["last3"] for k in r["stats"]], "projected")
     if bad:
@@ -221,7 +291,7 @@ def publish(fresh, t, season, week, store, out, now=None, inactives=False):
     # a game moved earlier can leave a prediction made after it began: never score that one
     saved = [g if before_kickoff(g) else {**g, "started": True} for g in saved]
     site = dict(season=season, week=week, made=made, games=week_games(saved, fresh, t.games, now))
-    clubs = team_files(site["games"], fresh, t, season, week, made, inactives)
+    clubs = team_files(site["games"], fresh, t, season, week, made, now, inactives)
     listed = metrics.listing(site)
     check(site, clubs, listed)
     files = {store: dict(season=season, week=week, made=made, games=saved), out / "week.json": site, out / "metrics.json": listed,

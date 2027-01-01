@@ -26,21 +26,32 @@ def add_next_week(weekly, tg):
     return pd.concat([weekly] + [end.assign(week=w) for w in later if w > top], ignore_index=True)
 
 
-def build(last_season, inactives=False, line=True, log=print):
+def _pregame_games(games, season, week, now):
+    """The selected slate's unstarted games inside the official inactive-list window."""
+    upcoming = games.kickoff.gt(now) & games.kickoff.le(now + pd.Timedelta(minutes=90))
+    scoreless = games.home_score.isna() & games.away_score.isna()
+    return set(games.loc[upcoming & scoreless & games.season.eq(season) & games.week.eq(week), "game_id"])
+
+
+def build(last_season, inactives=False, line=True, log=print, *, pregame_week=None):
+    if inactives and pregame_week is not None:
+        raise ValueError("Choose either historical inactives or a pregame week.")
     seasons = range(data.FIRST_SEASON, last_season + 1)
     data.download(last_season)
     every = data.games(range(2005, last_season + 1))  # Elo needs a run-up
     elo = context.elo(every)
     g = every[every.season >= data.FIRST_SEASON].reset_index(drop=True)
     tg = data.team_games(g)
+    now = pd.Timestamp.now(tz="America/New_York").tz_localize(None)
+    pregame = _pregame_games(g, last_season, pregame_week, now) if pregame_week is not None else ()
     pbp, stats, snaps = data.pbp_team(seasons), data.player_stats(seasons), data.snaps(seasons)
     log("ratings")
     perf = ratings.performances(tg, stats, snaps, pbp)
     pri = ratings.priors(data.rosters(seasons), data.madden(seasons))
     before, weekly = ratings.build(perf, pri)
     log("expected snaps")
-    b = features.expected_snaps(features.panel(tg, stats, snaps, add_next_week(weekly, tg), pri, inactives))
-    b = features.pick_starters(b, tg, everywhere=inactives)
+    b = features.expected_snaps(features.panel(tg, stats, snaps, add_next_week(weekly, tg), pri, inactives, pregame_games=pregame))
+    b = features.pick_starters(b, tg, everywhere=inactives, pregame_games=pregame)
     log("team picture")
     st = data.read_seasons("stats_team_week", seasons)
     st["team"] = data.fix_team(st.team)

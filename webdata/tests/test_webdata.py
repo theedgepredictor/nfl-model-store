@@ -9,7 +9,7 @@ import pytest
 from matchup import data
 from matchup.context import TEAMS
 from matchup.project import SHOW
-from webdata import files, metrics, tables
+from webdata import files, lineup, metrics, tables
 
 BEFORE, AFTER = pd.Timestamp("2025-09-28 12:00"), pd.Timestamp("2025-09-28 14:00")  # week 4 kicks off at 13:00
 SIDES = [(TEAMS[i], TEAMS[i + 1]) for i in range(0, 30, 2)]  # the last two teams have a bye in week 4
@@ -256,6 +256,82 @@ def test_form_marked_as_projected_is_refused(site):
         files.check(week, teams_, listed)
 
 
+def test_source_depth_practice_and_real_backups(site):
+    t = site.tables
+    t.roster["espn_id"] = t.roster.player_id
+    t.roster["jersey_number"] = 10
+    t.roster.loc[t.roster.player_id.eq(f"{HOME}-WR2"), "jersey_number"] = 17
+    t.roster = pd.concat([t.roster, t.roster[t.roster.player_id.eq(f"{AWAY}-LB")].assign(team=HOME)])
+    t.practice_observed_at = pd.Timestamp("2025-09-28T15:30:00Z")
+    t.practice = pd.DataFrame([
+        (HOME, f"{HOME}-WR2", "Limited Participation in Practice"),
+        (HOME, f"{HOME}-WR", "Full Participation in Practice"),
+        (HOME, f"{AWAY}-LB", "Did Not Participate In Practice"),
+        (AWAY, f"{HOME}-WR", "Did Not Participate In Practice"),
+    ], columns=["team", "player_id", "practice_status"])
+    observed = "2025-09-28T15:00:00Z"
+    t.depth = lineup.depth_source(pd.DataFrame([
+        (observed, HOME, f"{HOME}-WR", f"{HOME}-WR", "3WR 1TE", "WR", 1, 1),
+        (observed, HOME, None, f"{HOME}-WR2", "3WR 1TE", "WR", 1, 2),
+        (observed, HOME, f"{HOME}-LB", f"{AWAY}-LB", "Base 3-4 D", "LILB", 6, 1),
+        (observed, HOME, f"{HOME}-LB", f"{HOME}-LB", "Base 3-4 D", "WLB", 4, 1),
+        (observed, HOME, f"{HOME}-K", f"{HOME}-K", "Special Teams", "PK", 1, 1),
+        ("2025-09-28T16:50:00Z", HOME, f"{HOME}-WR2", f"{HOME}-WR2", "3WR 1TE", "WR", 1, 1),
+        ("2025-09-28T17:00:00Z", HOME, f"{HOME}-LB", f"{HOME}-LB", "Base 4-3 D", "MLB", 6, 1),
+    ], columns="dt team gsis_id espn_id pos_grp pos_abb pos_slot pos_rank".split()))
+    early = site.run().team()
+    assert early["depth"] == {
+        "offense": {"WR1": [f"{HOME}-WR", f"{HOME}-WR2"]},
+        "defense": {"WLB": [f"{HOME}-LB"]},
+        "special": {"K": [f"{HOME}-K"]},
+        "front": "3-4",
+    }
+    assert early["practice"] == {f"{HOME}-WR2": "LP", f"{HOME}-WR": "FP"}
+    assert early["lineup_sources"]["depth"]["observed_at"] == "2025-09-28T15:00:00+00:00"
+    backup, = early["lineup_players"]
+    assert backup["id"] == f"{HOME}-WR2" and backup["num"] == 17
+    assert backup["projection"] == {} and backup["rating"] is None and backup["snap"] is None
+    assert backup["id"] not in {p["id"] for p in early["players"]}
+    assert "practice" not in site.team(AWAY)
+    frozen = site.read("week.json")["games"][0]["home"]
+    assert site.run(now=AFTER).team()["practice"] == early["practice"]
+    t.practice_observed_at = pd.Timestamp("2025-09-28T17:15:00Z")
+    after = site.run(now=AFTER, points=99, made="2025-09-28T18:00:00+00:00").team()
+    assert after["depth"] == {"offense": {"WR1": [f"{HOME}-WR2"]}, "defense": {}, "special": {}}
+    assert "practice" not in after
+    assert site.read("week.json")["games"][0]["home"] == frozen
+
+
+def test_unresolved_source_starter_does_not_promote_backup(site):
+    site.tables.depth = lineup.depth_source(pd.DataFrame([
+        ("2025-09-28T15:00:00Z", HOME, None, "unknown", "3WR 1TE", "WR", 1, 1),
+        ("2025-09-28T15:00:00Z", HOME, f"{HOME}-WR2", f"{HOME}-WR2", "3WR 1TE", "WR", 1, 2),
+    ], columns="dt team gsis_id espn_id pos_grp pos_abb pos_slot pos_rank".split()))
+    team = site.run().team()
+    assert "depth" not in team
+    assert f"{HOME}-WR2" in {p["id"] for p in team["lineup_players"]}
+
+
+def test_pfr_actuals_are_team_matched_pregame_and_never_projected(site):
+    player = f"{HOME}-LB"
+    g1, g2, g3, g4 = [f"2025_{w:02d}_{AWAY}_{HOME}" for w in range(1, 5)]
+    t = site.tables
+    t.games.loc[t.games.game_id.eq(g4), ["home_score", "away_score"]] = [21, 14]
+    t.snaps.loc[len(t.snaps)] = [player, g4, HOME]
+    t.form["pfr_def"] = pd.DataFrame([
+        (player, g1, HOME, 0, 0, 4),
+        (player, g2, AWAY, 16, 100, 25),
+        (player, g3, HOME, 2, 10, 0),
+        (player, g3, HOME, 3, 15, 0),
+        (player, g4, HOME, 9, 90, 7),
+    ], columns=["id", "game_id", "team", "def_targets", "def_yards_allowed", "def_pressures"])
+    card = site.run(now=AFTER).player("LB")
+    assert card["box_source"] == "Pro Football Reference"
+    assert card["box"]["tgt_allowed"] == dict(a=0, l3=0, p=None, range=None, games=1, last3_games=1)
+    assert card["box"]["pressures"]["a"] == 4
+    assert not {"tgt_allowed", "yds_allowed", "pressures"} & card["projection"].keys()
+
+
 # ---------------------------------------------------------------- week 16 of 2026, on the downloaded files
 @pytest.fixture(scope="module")
 def real(tmp_path_factory):
@@ -295,6 +371,11 @@ def test_real_starters_are_the_listed_ones(real):
 
 def test_real_averages_equal_nflverse(real):
     s, n = data.read("stats_player_week_2026"), data.read("snap_counts_2026")
+    totals = s.groupby(["game_id", "team"])[["targets", "carries"]].sum()
+    s = s.join(totals.add_suffix("_team"), on=["game_id", "team"])
+    # Derive each share from the player count and team game total.
+    s["tgt_share"] = s.targets.div(s.targets_team).fillna(0)
+    s["car_share"] = s.carries.div(s.carries_team).fillna(0)
     pfr = data.read("players", ["gsis_id", "pfr_id"]).set_index("gsis_id").pfr_id
     games, seen, missed = data.read("games").set_index("game_id"), set(), set()
     for code in TEAMS:
@@ -317,3 +398,18 @@ def test_real_averages_equal_nflverse(real):
             if len(on_field) < len(club):
                 missed.add(p["pos"])
     assert seen == set(SHOW) and missed
+
+
+def test_roster_espn_ids_require_unique_team_and_player_links():
+    from webdata.lineup import espn_ids
+
+    roster = pd.DataFrame([
+        ("BAL", "unique", 11.0),
+        ("BAL", "dupe_espn", 12.0),
+        ("BAL", "dupe_espn", 14.0),
+        ("CIN", "other", 12.0),
+        ("BAL", "traded", 13.0),
+        ("CIN", "traded", 13.0),
+        ("CIN", "missing", None),
+    ], columns=["team", "player_id", "espn_id"])
+    assert espn_ids(roster) == {"BAL": {"unique": "11"}}
