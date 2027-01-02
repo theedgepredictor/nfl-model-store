@@ -45,9 +45,15 @@ def fit_points(rows, *, target_season, training_cutoff):
     eligible = earlier.loc[finals.lt(cutoff)]
     if eligible.empty:
         raise ValueError("no eligible earlier-season points labels")
+    keys = ["edge_game_id", "team"]
+    if eligible[keys].isna().any().any() or eligible.duplicated(keys).any():
+        raise ValueError("training needs one row per permanent game ID and team")
     as_of = pd.to_datetime(eligible.as_of.map(_utc), utc=True)
-    if not finals.loc[eligible.index].gt(as_of).all():
-        raise ValueError("training features must precede their outcome")
+    kickoff = pd.to_datetime(eligible.kickoff.map(_utc), utc=True)
+    if not (as_of.le(kickoff) & finals.loc[eligible.index].gt(kickoff)).all():
+        raise ValueError("training features must predate kickoff or match it, and the outcome must follow kickoff")
+    if not eligible.availability_mode.isin(["captured", "reconstructed"]).all():
+        raise ValueError("training rows must specify a valid availability mode")
     points = pd.to_numeric(eligible.points).to_numpy(dtype=float)
     if not np.isfinite(points).all() or (points < 0).any():
         raise ValueError("points labels must be finite and nonnegative")
@@ -63,6 +69,7 @@ def fit_points(rows, *, target_season, training_cutoff):
         "target_season": int(target_season),
         "training_cutoff": cutoff.isoformat(),
         "training_seasons": sorted({int(season) for season in eligible.season}),
+        "training_availability_modes": sorted(eligible.availability_mode.unique()),
         "training_rows": len(eligible),
         "latest_training_final": finals.loc[eligible.index].max().isoformat(),
         "intercept": float(ridge.intercept_ - scaler.mean_ @ coefficients),

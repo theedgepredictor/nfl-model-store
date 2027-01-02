@@ -25,14 +25,14 @@ Files are cached in `data/matchup_cache` (about 400 MB, git-ignored); set `MATCH
 
 The shadow CLI consumes a dated feature-store matchup snapshot. It uses home-field status, offensive pass and rush EPA, and the opposing defense's pass and rush EPA. Each side gets a points forecast. The points difference feeds the same win probability calculation as the existing matchup model.
 
-Fit offline from a Parquet file of shared team rows from earlier seasons. Each training row carries its pregame `as_of`, final `points`, and offset-bearing `final_available_at`. Freeze the fit before scoring the target season. Write both commands' JSON output to a scratch directory.
+Fit offline from a Parquet file of shared team rows from earlier seasons, with one row per `edge_game_id` and `team`. Each row carries its `availability_mode`, `as_of` at or before `kickoff`, final `points`, and offset-bearing `final_available_at` after kickoff. Freeze the fit before scoring the target season. Write both commands' JSON output to a scratch directory.
 
 ```sh
 python -m matchup.shadow fit --training training.parquet --target-season 2026 --training-cutoff 2026-09-01T00:00:00Z > fit.json
 python -m matchup.shadow score --snapshot SNAPSHOT_DIR --fit fit.json --fit-sha256 FIT_DIGEST > shadow.json
 ```
 
-Use the SHA-256 hex digest of `fit.json` for `FIT_DIGEST`. Score verifies the fitted artifact and the producer's snapshot, then emits one forecast per permanent game ID and team. The output includes the snapshot manifest and fit digest. A replay built with reconstructed availability requires the explicit `--allow-reconstructed` flag. Compare candidate and baseline forecasts at the same cutoff and score only games with eligible final results. The existing weekly projection command is `matchup.project`.
+Use the SHA-256 hex digest of `fit.json` for `FIT_DIGEST`. Score verifies the fitted artifact and the producer's snapshot, then emits one forecast per permanent game ID and team. The output includes the snapshot manifest, fit digest and training availability modes. A replay built with reconstructed availability requires the explicit `--allow-reconstructed` flag. Compare candidate and baseline forecasts at the same cutoff and score only games with eligible final results. The existing weekly projection command is `matchup.project`.
 
 ## Results, 2019 to week 15 of 2026
 

@@ -15,6 +15,7 @@ from .teams import win_prob
 
 def score_snapshot(path, fit_path, fit_sha256, *, allow_reconstructed=False):
     artifact_bytes = fit_path.read_bytes()
+    fit_sha256 = fit_sha256.lower()
     if hashlib.sha256(artifact_bytes).hexdigest() != fit_sha256:
         raise ValueError("fitted points artifact checksum does not match --fit-sha256")
     artifact = json.loads(artifact_bytes)
@@ -26,6 +27,7 @@ def score_snapshot(path, fit_path, fit_sha256, *, allow_reconstructed=False):
     scored["kickoff"] = scored.kickoff.map(pd.Timestamp.isoformat)
     return {
         "fit_sha256": fit_sha256,
+        "training_availability_modes": artifact["training_availability_modes"],
         "snapshot_id": path.name,
         "snapshot": manifest,
         "predictions": scored.to_dict("records"),
